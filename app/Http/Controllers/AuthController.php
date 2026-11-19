@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Models\ActivityLog;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public function showLogin()
+    {
+        if (Auth::check()) {
+            return $this->redirectBasedOnRole(Auth::user());
+        }
+        return view('auth.login');
+    }
+
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $remember = $request->has('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
+            $request->session()->regenerate();
+            $user = Auth::user();
+
+            ActivityLog::log('USER_LOGIN', "User {$user->name} logged in.", $user->id);
+
+            return $this->redirectBasedOnRole($user)
+                ->with('success', "Welcome back, {$user->name}!");
+        }
+
+        return back()->withErrors([
+            'email' => 'The provided credentials do not match our records.',
+        ])->onlyInput('email');
+    }
+
+    public function quickLogin($role)
+    {
+        $email = match ($role) {
+            'admin' => 'admin@basista.gov.ph',
+            'collector' => 'collector@basista.gov.ph',
+            'vendor' => 'bermarie.dumo@gmail.com',
+            default => 'admin@basista.gov.ph',
+        };
+
+        $user = User::where('email', $email)->first();
+        if ($user) {
+            Auth::login($user);
+            request()->session()->regenerate();
+            ActivityLog::log('QUICK_LOGIN', "Quick login as {$user->name} ({$user->role})", $user->id);
+            return $this->redirectBasedOnRole($user)
+                ->with('success', "Logged in as {$user->name} ({$user->role})");
+        }
+
+        return redirect()->route('login')->with('error', 'Demo user not found.');
+    }
+
+    public function showRegister()
+    {
+        if (Auth::check()) {
+            return $this->redirectBasedOnRole(Auth::user());
+        }
+        return view('auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:6|confirmed',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string|max:255',
+            'business_name' => 'nullable|string|max:255',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'vendor',
+            'phone' => $validated['phone'],
+            'address' => $validated['address'],
+            'business_name' => $validated['business_name'] ?? null,
+            'status' => 'active',
+        ]);
+
+        Auth::login($user);
+        ActivityLog::log('USER_REGISTER', "New vendor {$user->name} registered.", $user->id);
+
+        return redirect()->route('vendor.dashboard')
+            ->with('success', 'Registration successful! Welcome to Basista Public Market Portal.');
+    }
+
+    public function logout(Request $request)
+    {
+        if (Auth::check()) {
+            ActivityLog::log('USER_LOGOUT', "User " . Auth::user()->name . " logged out.", Auth::id());
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('info', 'You have been logged out successfully.');
+    }
+
+    protected function redirectBasedOnRole(User $user)
+    {
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->isCollector()) {
+            return redirect()->route('collector.dashboard');
+        } else {
+            return redirect()->route('vendor.dashboard');
+        }
+    }
+}

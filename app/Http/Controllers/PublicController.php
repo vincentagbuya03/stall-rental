@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\MarketSection;
+use App\Models\Stall;
+use App\Models\RentalApplication;
+use App\Models\ActivityLog;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class PublicController extends Controller
+{
+    public function home()
+    {
+        $sections = MarketSection::withCount([
+            'stalls',
+            'stalls as available_stalls_count' => function ($query) {
+                $query->where('status', 'available');
+            },
+            'stalls as occupied_stalls_count' => function ($query) {
+                $query->where('status', 'occupied');
+            }
+        ])->get();
+
+        $totalStalls = Stall::count();
+        $availableStalls = Stall::where('status', 'available')->count();
+        $occupiedStalls = Stall::where('status', 'occupied')->count();
+        $occupancyRate = $totalStalls > 0 ? round(($occupiedStalls / $totalStalls) * 100, 1) : 0;
+
+        $featuredStalls = Stall::with('section')
+            ->where('status', 'available')
+            ->take(6)
+            ->get();
+
+        return view('public.home', compact('sections', 'totalStalls', 'availableStalls', 'occupiedStalls', 'occupancyRate', 'featuredStalls'));
+    }
+
+    public function stalls(Request $request)
+    {
+        $sectionId = $request->query('section_id');
+        $status = $request->query('status');
+        $search = $request->query('search');
+
+        $query = Stall::with(['section', 'currentVendor']);
+
+        if ($sectionId) {
+            $query->where('market_section_id', $sectionId);
+        }
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('stall_number', 'like', "%{$search}%")
+                  ->orWhere('location_notes', 'like', "%{$search}%");
+            });
+        }
+
+        $stalls = $query->paginate(12)->withQueryString();
+        $sections = MarketSection::all();
+
+        return view('public.stalls', compact('stalls', 'sections', 'sectionId', 'status', 'search'));
+    }
+
+    public function stallDetail($id)
+    {
+        $stall = Stall::with(['section', 'currentVendor'])->findOrFail($id);
+        $relatedStalls = Stall::where('market_section_id', $stall->market_section_id)
+            ->where('id', '!=', $stall->id)
+            ->take(3)
+            ->get();
+
+        return view('public.stall_detail', compact('stall', 'relatedStalls'));
+    }
+
+    public function showApply(Request $request)
+    {
+        $selectedStallId = $request->query('stall_id');
+        $selectedStall = $selectedStallId ? Stall::find($selectedStallId) : null;
+        $sections = MarketSection::all();
+        $availableStalls = Stall::where('status', 'available')->get();
+
+        return view('public.apply', compact('sections', 'availableStalls', 'selectedStall'));
+    }
+
+    public function submitApply(Request $request)
+    {
+        $validated = $request->validate([
+            'applicant_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string|max:255',
+            'business_name' => 'required|string|max:255',
+            'business_type' => 'required|string|max:255',
+            'preferred_section_id' => 'required|exists:market_sections,id',
+            'preferred_stall_id' => 'nullable|exists:stalls,id',
+            'valid_id' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:4096',
+            'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:4096',
+            'dti_permit' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:4096',
+            'id_photo' => 'nullable|image|max:2048',
+        ]);
+
+        $referenceNo = 'APP-' . date('Y') . '-' . strtoupper(Str::random(5));
+
+        $validIdPath = $request->hasFile('valid_id') 
+            ? $request->file('valid_id')->store('applications/ids', 'public') 
+            : null;
+        $clearancePath = $request->hasFile('barangay_clearance') 
+            ? $request->file('barangay_clearance')->store('applications/clearances', 'public') 
+            : null;
+        $dtiPath = $request->hasFile('dti_permit') 
+            ? $request->file('dti_permit')->store('applications/dti', 'public') 
+            : null;
+        $photoPath = $request->hasFile('id_photo') 
+            ? $request->file('id_photo')->store('applications/photos', 'public') 
+            : null;
+
+        $application = RentalApplication::create([
+            'reference_no' => $referenceNo,
+            'user_id' => auth()->id(),
+            'applicant_name' => $validated['applicant_name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'address' => $validated['address'],
+            'business_name' => $validated['business_name'],
+            'business_type' => $validated['business_type'],
+            'preferred_section_id' => $validated['preferred_section_id'],
+            'preferred_stall_id' => $validated['preferred_stall_id'],
+            'valid_id_path' => $validIdPath,
+            'barangay_clearance_path' => $clearancePath,
+            'dti_permit_path' => $dtiPath,
+            'id_photo_path' => $photoPath,
+            'status' => 'pending',
+            'remarks' => 'Submitted online via Public Portal.',
+        ]);
+
+        ActivityLog::log('APPLICATION_SUBMITTED', "New stall rental application {$referenceNo} submitted by {$application->applicant_name}.");
+
+        return redirect()->route('public.apply.success', ['reference' => $referenceNo]);
+    }
+
+    public function applySuccess($reference)
+    {
+        $application = RentalApplication::with(['preferredSection', 'preferredStall'])
+            ->where('reference_no', $reference)
+            ->firstOrFail();
+
+        return view('public.apply_success', compact('application'));
+    }
+
+    public function trackApplication(Request $request)
+    {
+        $search = $request->query('query');
+        $application = null;
+
+        if ($search) {
+            $application = RentalApplication::with(['preferredSection', 'preferredStall', 'reviewer'])
+                ->where('reference_no', trim($search))
+                ->orWhere('email', trim($search))
+                ->first();
+        }
+
+        return view('public.track', compact('application', 'search'));
+    }
+}

@@ -1,0 +1,225 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Billing;
+use App\Models\Payment;
+use App\Models\Stall;
+use App\Models\LeaseContract;
+use App\Models\Notice;
+use App\Models\MaintenanceRequest;
+use App\Models\ActivityLog;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+use Illuminate\Support\Str;
+
+class VendorController extends Controller
+{
+    public function dashboard()
+    {
+        $user = auth()->user();
+
+        $stalls = Stall::with('section')
+            ->where('current_vendor_id', $user->id)
+            ->get();
+
+        $activeContracts = LeaseContract::with('stall.section')
+            ->where('vendor_id', $user->id)
+            ->where('status', 'active')
+            ->get();
+
+        $billings = Billing::with('stall')
+            ->where('vendor_id', $user->id)
+            ->latest('due_date')
+            ->take(5)
+            ->get();
+
+        $totalBalance = Billing::where('vendor_id', $user->id)
+            ->whereIn('status', ['unpaid', 'partially_paid', 'overdue'])
+            ->sum('balance');
+
+        $overdueCount = Billing::where('vendor_id', $user->id)
+            ->where('status', 'overdue')
+            ->count();
+
+        $recentPayments = Payment::with('billing.stall')
+            ->where('vendor_id', $user->id)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $notices = Notice::where('vendor_id', $user->id)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        $maintenanceRequests = MaintenanceRequest::with('stall')
+            ->where('vendor_id', $user->id)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('vendor.dashboard', compact(
+            'user', 'stalls', 'activeContracts', 'billings', 'totalBalance',
+            'overdueCount', 'recentPayments', 'notices', 'maintenanceRequests'
+        ));
+    }
+
+    public function myStalls()
+    {
+        $user = auth()->user();
+        $stalls = Stall::with(['section', 'activeContract'])
+            ->where('current_vendor_id', $user->id)
+            ->get();
+
+        return view('vendor.my_stalls', compact('stalls'));
+    }
+
+    public function myBillings()
+    {
+        $user = auth()->user();
+        $billings = Billing::with(['stall.section', 'payments'])
+            ->where('vendor_id', $user->id)
+            ->latest('due_date')
+            ->paginate(12);
+
+        $totalOutstanding = Billing::where('vendor_id', $user->id)
+            ->whereIn('status', ['unpaid', 'partially_paid', 'overdue'])
+            ->sum('balance');
+
+        return view('vendor.my_billings', compact('billings', 'totalOutstanding'));
+    }
+
+    public function showBillingStatement($id)
+    {
+        $user = auth()->user();
+        $billing = Billing::with(['stall.section', 'contract', 'payments'])
+            ->where('vendor_id', $user->id)
+            ->findOrFail($id);
+
+        return view('vendor.billing_statement', compact('billing'));
+    }
+
+    public function submitPaymentForm($billingId)
+    {
+        $user = auth()->user();
+        $billing = Billing::with('stall.section')
+            ->where('vendor_id', $user->id)
+            ->findOrFail($billingId);
+
+        if ($billing->status === 'paid') {
+            return redirect()->route('vendor.billings')->with('info', 'This bill has already been paid in full.');
+        }
+
+        return view('vendor.submit_payment', compact('billing'));
+    }
+
+    public function storePaymentSubmission(Request $request, $billingId)
+    {
+        $user = auth()->user();
+        $billing = Billing::where('vendor_id', $user->id)->findOrFail($billingId);
+
+        $validated = $request->validate([
+            'amount_paid' => 'required|numeric|min:1|max:' . ($billing->balance + 500),
+            'payment_method' => 'required|in:gcash,maya,bank_transfer',
+            'transaction_reference' => 'required|string|max:100',
+            'proof_image' => 'required|image|mimes:jpeg,png,jpg|max:4096',
+            'notes' => 'nullable|string',
+        ]);
+
+        $proofPath = $request->file('proof_image')->store('payments/proofs', 'public');
+        $paymentRef = 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+
+        $payment = Payment::create([
+            'payment_reference' => $paymentRef,
+            'billing_id' => $billing->id,
+            'vendor_id' => $user->id,
+            'amount_paid' => $validated['amount_paid'],
+            'payment_method' => $validated['payment_method'],
+            'transaction_reference' => $validated['transaction_reference'],
+            'proof_image' => $proofPath,
+            'payment_date' => Carbon::today(),
+            'status' => 'pending_verification',
+            'notes' => $validated['notes'] ?? 'Online payment submission via Vendor Portal.',
+        ]);
+
+        ActivityLog::log('PAYMENT_SUBMITTED', "Vendor {$user->name} submitted online payment {$paymentRef} for Bill {$billing->bill_number}.");
+
+        return redirect()->route('vendor.payments')
+            ->with('success', "Payment submitted successfully! Reference: {$paymentRef}. Awaiting verification by Municipal Treasury.");
+    }
+
+    public function paymentHistory()
+    {
+        $user = auth()->user();
+        $payments = Payment::with(['billing.stall', 'collector'])
+            ->where('vendor_id', $user->id)
+            ->latest('payment_date')
+            ->paginate(15);
+
+        return view('vendor.payments', compact('payments'));
+    }
+
+    public function myNotices()
+    {
+        $user = auth()->user();
+        $notices = Notice::with(['stall.section', 'issuer'])
+            ->where('vendor_id', $user->id)
+            ->latest()
+            ->paginate(10);
+
+        return view('vendor.notices', compact('notices'));
+    }
+
+    public function acknowledgeNotice($id)
+    {
+        $user = auth()->user();
+        $notice = Notice::where('vendor_id', $user->id)->findOrFail($id);
+        $notice->update(['status' => 'acknowledged']);
+
+        return back()->with('success', 'Notice marked as acknowledged.');
+    }
+
+    public function maintenance()
+    {
+        $user = auth()->user();
+        $requests = MaintenanceRequest::with('stall')
+            ->where('vendor_id', $user->id)
+            ->latest()
+            ->paginate(10);
+
+        $myStalls = Stall::where('current_vendor_id', $user->id)->get();
+
+        return view('vendor.maintenance', compact('requests', 'myStalls'));
+    }
+
+    public function storeMaintenance(Request $request)
+    {
+        $user = auth()->user();
+
+        $validated = $request->validate([
+            'stall_id' => 'required|exists:stalls,id',
+            'title' => 'required|string|max:255',
+            'category' => 'required|string|max:100',
+            'urgency' => 'required|in:low,medium,high,urgent',
+            'description' => 'required|string',
+        ]);
+
+        $requestCode = 'REQ-' . date('Y') . '-' . strtoupper(Str::random(5));
+
+        MaintenanceRequest::create([
+            'request_code' => $requestCode,
+            'vendor_id' => $user->id,
+            'stall_id' => $validated['stall_id'],
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'urgency' => $validated['urgency'],
+            'description' => $validated['description'],
+            'status' => 'pending',
+        ]);
+
+        ActivityLog::log('MAINTENANCE_REQUESTED', "Maintenance ticket {$requestCode} logged by {$user->name}.");
+
+        return back()->with('success', "Maintenance request submitted! Ticket #{$requestCode}.");
+    }
+}
