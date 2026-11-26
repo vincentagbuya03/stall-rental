@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Inertia;
 
 class AuthController extends Controller
 {
@@ -15,7 +16,8 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
-        return view('auth.login');
+
+        return Inertia::render('Auth/Login');
     }
 
     public function login(Request $request)
@@ -56,6 +58,7 @@ class AuthController extends Controller
             Auth::login($user);
             request()->session()->regenerate();
             ActivityLog::log('QUICK_LOGIN', "Quick login as {$user->name} ({$user->role})", $user->id);
+
             return $this->redirectBasedOnRole($user)
                 ->with('success', "Logged in as {$user->name} ({$user->role})");
         }
@@ -68,6 +71,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
+
         return view('auth.register');
     }
 
@@ -103,7 +107,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         if (Auth::check()) {
-            ActivityLog::log('USER_LOGOUT', "User " . Auth::user()->name . " logged out.", Auth::id());
+            ActivityLog::log('USER_LOGOUT', 'User '.Auth::user()->name.' logged out.', Auth::id());
         }
 
         Auth::logout();

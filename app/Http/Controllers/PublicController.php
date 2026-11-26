@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\MarketSection;
-use App\Models\Stall;
-use App\Models\RentalApplication;
 use App\Models\ActivityLog;
+use App\Models\MarketSection;
+use App\Models\RentalApplication;
+use App\Models\Stall;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class PublicController extends Controller
 {
@@ -20,7 +21,7 @@ class PublicController extends Controller
             },
             'stalls as occupied_stalls_count' => function ($query) {
                 $query->where('status', 'occupied');
-            }
+            },
         ])->get();
 
         $totalStalls = Stall::count();
@@ -33,7 +34,7 @@ class PublicController extends Controller
             ->take(6)
             ->get();
 
-        return view('public.home', compact('sections', 'totalStalls', 'availableStalls', 'occupiedStalls', 'occupancyRate', 'featuredStalls'));
+        return Inertia::render('Public/Home', compact('sections', 'totalStalls', 'availableStalls', 'occupiedStalls', 'occupancyRate', 'featuredStalls'));
     }
 
     public function stalls(Request $request)
@@ -55,14 +56,14 @@ class PublicController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('stall_number', 'like', "%{$search}%")
-                  ->orWhere('location_notes', 'like', "%{$search}%");
+                    ->orWhere('location_notes', 'like', "%{$search}%");
             });
         }
 
         $stalls = $query->paginate(12)->withQueryString();
         $sections = MarketSection::all();
 
-        return view('public.stalls', compact('stalls', 'sections', 'sectionId', 'status', 'search'));
+        return Inertia::render('Public/Stalls', compact('stalls', 'sections', 'sectionId', 'status', 'search'));
     }
 
     public function stallDetail($id)
@@ -73,7 +74,7 @@ class PublicController extends Controller
             ->take(3)
             ->get();
 
-        return view('public.stall_detail', compact('stall', 'relatedStalls'));
+        return Inertia::render('Public/StallDetail', compact('stall', 'relatedStalls'));
     }
 
     public function showApply(Request $request)
@@ -83,7 +84,7 @@ class PublicController extends Controller
         $sections = MarketSection::all();
         $availableStalls = Stall::where('status', 'available')->get();
 
-        return view('public.apply', compact('sections', 'availableStalls', 'selectedStall'));
+        return Inertia::render('Public/Apply', compact('sections', 'availableStalls', 'selectedStall'));
     }
 
     public function submitApply(Request $request)
@@ -103,19 +104,19 @@ class PublicController extends Controller
             'id_photo' => 'nullable|image|max:2048',
         ]);
 
-        $referenceNo = 'APP-' . date('Y') . '-' . strtoupper(Str::random(5));
+        $referenceNo = 'APP-'.date('Y').'-'.strtoupper(Str::random(5));
 
-        $validIdPath = $request->hasFile('valid_id') 
-            ? $request->file('valid_id')->store('applications/ids', 'public') 
+        $validIdPath = $request->hasFile('valid_id')
+            ? $request->file('valid_id')->store('applications/ids', 'public')
             : null;
-        $clearancePath = $request->hasFile('barangay_clearance') 
-            ? $request->file('barangay_clearance')->store('applications/clearances', 'public') 
+        $clearancePath = $request->hasFile('barangay_clearance')
+            ? $request->file('barangay_clearance')->store('applications/clearances', 'public')
             : null;
-        $dtiPath = $request->hasFile('dti_permit') 
-            ? $request->file('dti_permit')->store('applications/dti', 'public') 
+        $dtiPath = $request->hasFile('dti_permit')
+            ? $request->file('dti_permit')->store('applications/dti', 'public')
             : null;
-        $photoPath = $request->hasFile('id_photo') 
-            ? $request->file('id_photo')->store('applications/photos', 'public') 
+        $photoPath = $request->hasFile('id_photo')
+            ? $request->file('id_photo')->store('applications/photos', 'public')
             : null;
 
         $application = RentalApplication::create([
@@ -148,7 +149,7 @@ class PublicController extends Controller
             ->where('reference_no', $reference)
             ->firstOrFail();
 
-        return view('public.apply_success', compact('application'));
+        return Inertia::render('Public/ApplySuccess', compact('application'));
     }
 
     public function trackApplication(Request $request)
@@ -163,6 +164,6 @@ class PublicController extends Controller
                 ->first();
         }
 
-        return view('public.track', compact('application', 'search'));
+        return Inertia::render('Public/Track', compact('application', 'search'));
     }
 }

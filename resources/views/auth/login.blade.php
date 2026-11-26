@@ -46,7 +46,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('login.submit') }}" method="POST" class="space-y-4">
+            <form action="{{ route('login.submit') }}" method="POST" class="space-y-4" x-data="{ showPassword: false }">
                 @csrf
 
                 <div>
@@ -56,20 +56,34 @@
                             <i class="fa-solid fa-envelope text-sm"></i>
                         </span>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
+                               autocomplete="username" spellcheck="false" enterkeyhint="next"
                                class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
                                placeholder="e.g. admin@basista.gov.ph">
                     </div>
                 </div>
 
                 <div>
-                    <label for="password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="password" class="block text-xs font-semibold text-slate-700">Password</label>
+                        <button type="button" @click="showPassword = !showPassword" 
+                                class="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 focus:outline-hidden"
+                                :aria-label="showPassword ? 'Hide password' : 'Show password'">
+                            <span x-text="showPassword ? 'Hide password' : 'Show password'">Show password</span>
+                        </button>
+                    </div>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
                             <i class="fa-solid fa-lock text-sm"></i>
                         </span>
-                        <input type="password" id="password" name="password" required
-                               class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+                        <input :type="showPassword ? 'text' : 'password'" id="password" name="password" required
+                               autocomplete="current-password" enterkeyhint="done"
+                               class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
                                placeholder="••••••••">
+                        <button type="button" @click="showPassword = !showPassword"
+                                class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 focus:outline-hidden"
+                                :aria-label="showPassword ? 'Hide password text' : 'Show password text'">
+                            <i class="fa-solid" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        </button>
                     </div>
                 </div>
 
