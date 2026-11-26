@@ -1,183 +1,266 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
+import { Badge, Button, Card, Container, SectionHeading, StatCard } from '../../Components/ui';
+import { peso } from '../../lib/status';
 
 export default function Home({ sections, totalStalls, availableStalls, occupiedStalls, occupancyRate, featuredStalls }) {
     return (
         <PublicLayout>
             <Head title="Home - Basista Public Market Stall Rental & Monitoring" />
 
-            {/* Hero Section */}
-            <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white py-16 sm:py-24 border-b border-slate-800 relative overflow-hidden">
-                <div className="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] opacity-10"></div>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div className="max-w-3xl">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-4 backdrop-blur-xs">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                            <span>Official Municipal Market Portal</span>
-                        </div>
-                        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-                            Basista Public Market <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200">
-                                Stall Rental & Payment System
-                            </span>
-                        </h1>
-                        <p className="text-sm sm:text-base text-slate-300 mt-4 leading-relaxed font-normal">
-                            Explore available municipal market stalls, review official lease rates, submit tenancy applications online, and track payment billings seamlessly.
-                        </p>
+            <section className="relative overflow-hidden bg-slate-950 text-white">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.22),transparent_55%)]" aria-hidden="true" />
+                <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:56px_56px]" aria-hidden="true" />
+                <Container className="relative py-16 sm:py-24">
+                    <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+                        <div>
+                            <Badge tone="white" dot="bg-emerald-400">
+                                Official municipal market portal
+                            </Badge>
+                            <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                                Basista Public Market
+                                <span className="mt-1 block text-emerald-400">Stall Rental &amp; Payment System</span>
+                            </h1>
+                            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 text-pretty sm:text-lg">
+                                Browse available stalls, review official lease rates, submit tenancy applications, and track
+                                payments — all in one place.
+                            </p>
 
-                        <div className="mt-8 flex flex-wrap items-center gap-3">
-                            <Link 
-                                href="/stalls" 
-                                className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25 flex items-center gap-2">
-                                <i className="fa-solid fa-map-location-dot"></i>
-                                <span>Browse Stalls & Interactive Map</span>
-                            </Link>
-                            <Link 
-                                href="/apply" 
-                                className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs sm:text-sm transition backdrop-blur-xs flex items-center gap-2">
-                                <i className="fa-solid fa-file-pen"></i>
-                                <span>Apply for Stall Rental</span>
-                            </Link>
-                            <Link 
-                                href="/track" 
-                                className="px-4 py-3 rounded-xl bg-transparent hover:bg-white/5 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
-                                <i className="fa-solid fa-magnifying-glass"></i>
-                                <span>Track Application</span>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Quick Metrics Bar */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-md">
-                        <span className="text-xs font-semibold text-slate-500 block">Total Stalls</span>
-                        <div className="text-2xl font-black text-slate-900 mt-1">{totalStalls}</div>
-                        <span className="text-[11px] text-slate-400 mt-0.5 block">Across {sections.length} Sections</span>
-                    </div>
-                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-md">
-                        <span className="text-xs font-semibold text-slate-500 block">Available for Rent</span>
-                        <div className="text-2xl font-black text-emerald-600 mt-1">{availableStalls}</div>
-                        <span className="text-[11px] text-emerald-700 font-semibold mt-0.5 block">Open for applications</span>
-                    </div>
-                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-md">
-                        <span className="text-xs font-semibold text-slate-500 block">Occupied Stalls</span>
-                        <div className="text-2xl font-black text-blue-600 mt-1">{occupiedStalls}</div>
-                        <span className="text-[11px] text-blue-700 font-semibold mt-0.5 block">{occupancyRate}% Occupancy Rate</span>
-                    </div>
-                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-md">
-                        <span className="text-xs font-semibold text-slate-500 block">Treasury Cashier</span>
-                        <div className="text-sm font-black text-slate-900 mt-2 flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                            <span>GCash & Cash Ready</span>
-                        </div>
-                        <span className="text-[11px] text-slate-400 mt-0.5 block">Daily official receipts</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Market Sections Overview */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-                    <div>
-                        <span className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Market Zoning</span>
-                        <h2 className="text-2xl font-black text-slate-900 mt-1">Designated Market Sections</h2>
-                        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Explore sections organized according to municipal sanitation and zoning ordinance.</p>
-                    </div>
-                    <Link href="/stalls" className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
-                        <span>View all stalls</span>
-                        <i className="fa-solid fa-arrow-right text-[10px]"></i>
-                    </Link>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {sections.map(sec => (
-                        <div key={sec.id} className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
-                            <div>
-                                <div className="flex items-center justify-between mb-4">
-                                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                        {sec.code}
-                                    </span>
-                                    <span className="text-xs font-bold text-slate-500">
-                                        {sec.stalls_count} Total Stalls
-                                    </span>
-                                </div>
-                                <h3 className="text-lg font-black text-slate-900">{sec.name}</h3>
-                                <p className="text-xs text-slate-500 mt-1 leading-relaxed">{sec.description || 'Designated market trade section.'}</p>
+                            <div className="mt-8 flex flex-wrap gap-3">
+                                <Button href="/stalls" size="lg">
+                                    <i className="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                                    Browse stalls
+                                </Button>
+                                <Button
+                                    href="/apply"
+                                    size="lg"
+                                    variant="outline"
+                                    className="border-white/20 bg-white/10 text-white hover:bg-white/20">
+                                    <i className="fa-solid fa-file-pen" aria-hidden="true"></i>
+                                    Apply for a stall
+                                </Button>
                             </div>
 
-                            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6 text-sm">
                                 <div>
-                                    <span className="text-slate-400 block text-[10px]">Available</span>
-                                    <span className="font-bold text-emerald-600">{sec.available_stalls_count ?? 0} Vacant</span>
+                                    <dt className="text-slate-400">Market days</dt>
+                                    <dd className="mt-1 font-semibold">Daily</dd>
                                 </div>
-                                <Link 
-                                    href={`/stalls?section_id=${sec.id}`}
-                                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold transition">
-                                    View Stalls
-                                </Link>
-                            </div>
+                                <div>
+                                    <dt className="text-slate-400">Operations</dt>
+                                    <dd className="mt-1 font-semibold">4 AM – 7 PM</dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-400">Payments</dt>
+                                    <dd className="mt-1 font-semibold">Cash &amp; GCash</dd>
+                                </div>
+                            </dl>
                         </div>
-                    ))}
-                </div>
-            </div>
 
-            {/* Featured Available Stalls */}
-            {featuredStalls && featuredStalls.length > 0 && (
-                <div className="bg-slate-100/70 border-y border-slate-200 py-16">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="flex items-center justify-between mb-8">
-                            <div>
-                                <span className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Ready for Occupancy</span>
-                                <h2 className="text-2xl font-black text-slate-900 mt-1">Available Stalls for Lease</h2>
+                        <div className="rounded-card border border-white/10 bg-white/5 p-6 backdrop-blur">
+                            <div className="flex items-start justify-between gap-4">
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-300">Live occupancy</p>
+                                    <p className="mt-1 text-4xl font-bold tracking-tight">{occupancyRate}%</p>
+                                </div>
+                                <span className="grid size-12 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-300">
+                                    <i className="fa-solid fa-store text-xl" aria-hidden="true"></i>
+                                </span>
                             </div>
-                            <Link href="/stalls?status=available" className="text-xs font-bold text-emerald-700 hover:underline">
-                                View all available stalls →
+
+                            <label htmlFor="occupancy" className="sr-only">
+                                Occupancy rate
+                            </label>
+                            <progress id="occupancy" className="occupancy-progress mt-5" max="100" value={occupancyRate}>
+                                {occupancyRate}%
+                            </progress>
+
+                            <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
+                                <div className="rounded-xl bg-white/5 p-3">
+                                    <dt className="text-[11px] uppercase tracking-wide text-slate-400">Total</dt>
+                                    <dd className="mt-1 text-lg font-bold">{totalStalls}</dd>
+                                </div>
+                                <div className="rounded-xl bg-white/5 p-3">
+                                    <dt className="text-[11px] uppercase tracking-wide text-slate-400">Vacant</dt>
+                                    <dd className="mt-1 text-lg font-bold text-emerald-300">{availableStalls}</dd>
+                                </div>
+                                <div className="rounded-xl bg-white/5 p-3">
+                                    <dt className="text-[11px] uppercase tracking-wide text-slate-400">Occupied</dt>
+                                    <dd className="mt-1 text-lg font-bold text-blue-300">{occupiedStalls}</dd>
+                                </div>
+                            </dl>
+
+                            <Link
+                                href="/stalls?status=available"
+                                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300 hover:text-emerald-200">
+                                View available stalls
+                                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
                             </Link>
                         </div>
+                    </div>
+                </Container>
+            </section>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                            {featuredStalls.map(stall => (
-                                <div key={stall.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-2">
-                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                Available
-                                            </span>
-                                            <span className="text-xs font-mono font-semibold text-slate-400">{stall.section.code}</span>
-                                        </div>
-                                        <h3 className="text-xl font-black text-slate-900">{stall.stall_number}</h3>
-                                        <p className="text-xs text-slate-500">{stall.section.name}</p>
+            <Container className="relative z-10 -mt-10">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <StatCard
+                        icon="fa-solid fa-store"
+                        label="Total stalls"
+                        value={totalStalls}
+                        hint={`Across ${sections.length} sections`}
+                    />
+                    <StatCard
+                        icon="fa-solid fa-door-open"
+                        label="Available for rent"
+                        value={availableStalls}
+                        hint="Open for applications"
+                        tone="emerald"
+                    />
+                    <StatCard
+                        icon="fa-solid fa-users"
+                        label="Occupied stalls"
+                        value={occupiedStalls}
+                        hint={`${occupancyRate}% occupancy rate`}
+                        tone="blue"
+                    />
+                    <StatCard
+                        icon="fa-solid fa-receipt"
+                        label="Treasury cashier"
+                        value="Ready"
+                        hint="Cash & GCash accepted"
+                        tone="amber"
+                    />
+                </div>
+            </Container>
 
-                                        <div className="bg-slate-50 rounded-xl p-3 my-3 text-xs space-y-1 border border-slate-100">
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-500">Floor Dimension:</span>
-                                                <span className="font-bold text-slate-800">{stall.size_sqm} m²</span>
-                                            </div>
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-500">Monthly Lease:</span>
-                                                <span className="font-extrabold text-emerald-700">₱{Number(stall.monthly_rate).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
-                                            </div>
-                                        </div>
-                                    </div>
+            <section className="py-16 sm:py-20">
+                <Container>
+                    <SectionHeading
+                        eyebrow="Market zoning"
+                        title="Designated market sections"
+                        description="Explore sections organized according to municipal sanitation and zoning ordinances."
+                        action={
+                            <Button href="/stalls" variant="outline" size="sm">
+                                View all stalls
+                                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                            </Button>
+                        }
+                    />
 
-                                    <div className="grid grid-cols-2 gap-2 pt-2">
-                                        <Link href={`/stalls/${stall.id}`} className="py-2 text-center rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                                            Details
-                                        </Link>
-                                        <Link href={`/apply?stall_id=${stall.id}`} className="py-2 text-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs">
-                                            Apply Now
-                                        </Link>
-                                    </div>
+                    <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        {sections.map((section) => (
+                            <Card
+                                key={section.id}
+                                className="flex flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-card-hover">
+                                <div className="flex items-center justify-between gap-3">
+                                    <Badge tone="emerald">{section.code}</Badge>
+                                    <span className="text-sm font-medium text-slate-500">{section.stalls_count} stalls</span>
                                 </div>
+                                <h3 className="mt-4 text-lg font-bold text-slate-900">{section.name}</h3>
+                                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                                    {section.description || 'Designated market trade section.'}
+                                </p>
+                                <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-5">
+                                    <div>
+                                        <p className="text-xs text-slate-500">Available</p>
+                                        <p className="text-sm font-bold text-emerald-700">{section.available_stalls_count ?? 0} vacant</p>
+                                    </div>
+                                    <Button href={`/stalls?section_id=${section.id}`} variant="soft" size="sm">
+                                        View stalls
+                                    </Button>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                </Container>
+            </section>
+
+            {featuredStalls && featuredStalls.length > 0 && (
+                <section className="border-y border-slate-200 bg-slate-100/60 py-16 sm:py-20">
+                    <Container>
+                        <SectionHeading
+                            eyebrow="Ready for occupancy"
+                            title="Available stalls for lease"
+                            description="Freshly vacated and turnover-ready stalls from across the market."
+                            action={
+                                <Button href="/stalls?status=available" variant="outline" size="sm">
+                                    See all available
+                                    <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                                </Button>
+                            }
+                        />
+
+                        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                            {featuredStalls.map((stall) => (
+                                <Card
+                                    key={stall.id}
+                                    className="flex flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-card-hover">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <Badge tone="emerald" dot="bg-emerald-500">
+                                            Available
+                                        </Badge>
+                                        <span className="text-sm font-medium text-slate-500">{stall.section?.code}</span>
+                                    </div>
+                                    <h3 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+                                        Stall {stall.stall_number}
+                                    </h3>
+                                    <p className="text-sm text-slate-500">{stall.section?.name}</p>
+
+                                    <dl className="mt-4 space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+                                        <div className="flex justify-between gap-4">
+                                            <dt className="text-slate-500">Floor area</dt>
+                                            <dd className="font-semibold text-slate-800">{stall.size_sqm} m²</dd>
+                                        </div>
+                                        <div className="flex justify-between gap-4">
+                                            <dt className="text-slate-500">Monthly lease</dt>
+                                            <dd className="font-bold text-emerald-700">{peso(stall.monthly_rate)}</dd>
+                                        </div>
+                                    </dl>
+
+                                    <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
+                                        <Button href={`/stalls/${stall.id}`} variant="outline" size="sm">
+                                            Details
+                                        </Button>
+                                        <Button href={`/apply?stall_id=${stall.id}`} size="sm">
+                                            Apply now
+                                        </Button>
+                                    </div>
+                                </Card>
                             ))}
                         </div>
-                    </div>
-                </div>
+                    </Container>
+                </section>
             )}
+
+            <section className="py-16 sm:py-20">
+                <Container>
+                    <div className="rounded-card bg-slate-900 px-6 py-10 text-white sm:px-10 sm:py-12">
+                        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="max-w-2xl">
+                                <h2 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+                                    Ready to start selling at the public market?
+                                </h2>
+                                <p className="mt-2 text-sm leading-relaxed text-slate-300 text-pretty">
+                                    Submit your application online, then track its status anytime with your reference number.
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap gap-3">
+                                <Button href="/apply" size="lg">
+                                    Apply for a stall
+                                </Button>
+                                <Button
+                                    href="/track"
+                                    size="lg"
+                                    variant="outline"
+                                    className="border-white/20 bg-white/10 text-white hover:bg-white/20">
+                                    Track application
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </Container>
+            </section>
         </PublicLayout>
     );
 }
