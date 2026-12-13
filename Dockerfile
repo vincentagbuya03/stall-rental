@@ -1,9 +1,9 @@
 # Stage 1: Build frontend assets with Vite
-FROM node:22-alpine AS frontend
+FROM node:22-slim AS frontend
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json ./
+RUN npm install --ignore-scripts --no-audit --no-fund
 
 COPY resources ./resources
 COPY public ./public
