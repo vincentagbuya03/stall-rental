@@ -1,0 +1,99 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T14:32:00.000Z" agent="Antigravity AI" version="24.0.0" type="device">
+  <diagram id="basista-ipo-simple" name="Simple IPO Model">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ========================================== -->
+        <!-- 1. INPUT BOX                               -->
+        <!-- ========================================== -->
+        <mxCell id="box_input" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=2;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="60" y="50" width="310" height="520" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="header_input" value="&lt;b style=&quot;font-size: 16px; letter-spacing: 1px;&quot;&gt;INPUT&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="175" y="65" width="80" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="content_input" value="&lt;div style=&quot;text-align: center; font-size: 13px; line-height: 1.4;&quot;&gt;&lt;b&gt;Existing Process of Market Stall Rental &amp;amp; Payment Monitoring&lt;/b&gt;&lt;/div&gt;&lt;br&gt;&lt;div style=&quot;text-align: center; font-size: 13px;&quot;&gt;&lt;b&gt;Stakeholders&amp;apos; Information&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left; font-size: 12px; line-height: 1.6; padding-left: 10px; margin-top: 10px;&quot;&gt;• &lt;b&gt;Public Applicant Data:&lt;/b&gt; Personal credentials, valid government ID, 2x2 photo, barangay clearance, and DTI certificate&lt;br&gt;&lt;br&gt;• &lt;b&gt;Stall &amp;amp; Section Data:&lt;/b&gt; Stall numbers, section category (wet/dry/grocery), dimensions, and rental rates&lt;br&gt;&lt;br&gt;• &lt;b&gt;Billing Data:&lt;/b&gt; Monthly base rent, electricity kWh consumption, and water cubic meter readings&lt;br&gt;&lt;br&gt;• &lt;b&gt;Payment Data:&lt;/b&gt; Over-the-counter cash tendered, e-wallet (GCash/Maya) reference numbers, and digital proof receipts&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];strokeColor=none;fillColor=none;whiteSpace=wrap;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="75" y="105" width="280" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- ARROW 1: INPUT TO PROCESS                  -->
+        <!-- ========================================== -->
+        <mxCell id="arrow_input_process" value="" style="shape=singleArrow;direction=east;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="385" y="295" width="45" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- 2. PROCESS BOX                             -->
+        <!-- ========================================== -->
+        <mxCell id="box_process" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=2;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="445" y="50" width="340" height="520" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="header_process" value="&lt;b style=&quot;font-size: 16px; letter-spacing: 1px;&quot;&gt;PROCESS&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="565" y="65" width="100" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="content_process" value="&lt;div style=&quot;text-align: center; font-size: 13px; line-height: 1.4;&quot;&gt;&lt;b&gt;Development of the Basista Public Market Stall Rental and Payment Monitoring System&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left; font-size: 11.5px; line-height: 1.55; padding-left: 8px; margin-top: 14px;&quot;&gt;• &lt;b&gt;System Architecture &amp;amp; UI/UX:&lt;/b&gt; Design responsive interface using React, Inertia.js, and modern web standards&lt;br&gt;&lt;br&gt;• &lt;b&gt;Public Portal &amp;amp; 2D Floor Plan:&lt;/b&gt; Interactive stall map, vacancy tracking, and digital application wizard with tracking code&lt;br&gt;&lt;br&gt;• &lt;b&gt;MEEDO Administration:&lt;/b&gt; Application review, lease contract drafting, and vendor account provisioning&lt;br&gt;&lt;br&gt;• &lt;b&gt;Billing &amp;amp; Penalty Engine:&lt;/b&gt; Monthly assessment computation for rent, electricity, water, and statutory 25% delinquency surcharge&lt;br&gt;&lt;br&gt;• &lt;b&gt;Cashier POS &amp;amp; Verification:&lt;/b&gt; OTC cash recording, GCash/Maya proof verification, and sequential Official Receipt (O.R.) generation&lt;br&gt;&lt;br&gt;• &lt;b&gt;Evaluation &amp;amp; Testing:&lt;/b&gt; Unit, feature, and user acceptance testing (UAT)&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];strokeColor=none;fillColor=none;whiteSpace=wrap;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="455" y="105" width="320" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- ARROW 2: PROCESS TO OUTPUT                 -->
+        <!-- ========================================== -->
+        <mxCell id="arrow_process_output" value="" style="shape=singleArrow;direction=east;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="800" y="295" width="45" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- 3. OUTPUT BOX (TITLE ONLY)                 -->
+        <!-- ========================================== -->
+        <mxCell id="box_output" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=2;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="860" y="50" width="310" height="520" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="header_output" value="&lt;b style=&quot;font-size: 16px; letter-spacing: 1px;&quot;&gt;OUTPUT&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="970" y="65" width="90" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="content_output" value="&lt;b style=&quot;font-size: 15px; line-height: 1.5;&quot;&gt;Basista Public Market Stall Rental and Payment Monitoring System&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];strokeColor=none;fillColor=none;whiteSpace=wrap;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="880" y="240" width="270" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- 4. FEEDBACK LOOP ARROWS                    -->
+        <!-- ========================================== -->
+        <mxCell id="fb_line_down" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1015" y="570" as="sourcePoint"/>
+            <mxPoint x="1015" y="630" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="fb_line_horiz" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1015" y="630" as="sourcePoint"/>
+            <mxPoint x="215" y="630" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="fb_arrow_process" value="" style="shape=singleArrow;direction=north;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="600" y="580" width="30" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fb_arrow_input" value="" style="shape=singleArrow;direction=north;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="200" y="580" width="30" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fb_label" value="&lt;b style=&quot;font-size: 11px; letter-spacing: 1px;&quot;&gt;FEEDBACK &amp;amp; SYSTEM EVALUATION&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];strokeColor=none;fillColor=none;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="400" y="638" width="220" height="24" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

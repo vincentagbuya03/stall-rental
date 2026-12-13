@@ -1,30 +1,43 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Briefcase,
+    Check,
+    CheckCircle2,
+    FileUp,
+    Send,
+    Store,
+    User,
+} from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
-import { Alert, Button, Card, Container, Field, inputClass } from '../../Components/ui';
+import { Alert, Badge, Button, Card, Container, Field, Input, Select } from '../../Components/ui';
+import { cn } from '../../lib/cn';
+import { DURATION, EASE_OUT } from '../../lib/motion';
 import { peso } from '../../lib/status';
 
-const fileClass =
-    'block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100';
+const STEPS = [
+    { id: 1, title: 'Stall preference', short: 'Stall', icon: Store, fields: ['preferred_section_id', 'preferred_stall_id'] },
+    { id: 2, title: 'Applicant details', short: 'Applicant', icon: User, fields: ['applicant_name', 'phone', 'email', 'address'] },
+    { id: 3, title: 'Business profile', short: 'Business', icon: Briefcase, fields: ['business_name', 'business_type'] },
+    { id: 4, title: 'Documents & review', short: 'Documents', icon: FileUp, fields: ['valid_id', 'barangay_clearance', 'id_photo', 'dti_permit', 'terms'] },
+];
 
-function SectionLegend({ step, title }) {
-    return (
-        <legend className="mb-5 flex w-full items-center gap-2.5 border-b border-slate-100 pb-3 text-sm font-bold uppercase tracking-wide text-slate-900">
-            <span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">
-                {step}
-            </span>
-            {title}
-        </legend>
-    );
-}
+const FILE_INPUT_CLASS =
+    'block w-full text-body-sm text-muted-foreground file:mr-3 file:rounded-control file:border-0 file:bg-primary-soft file:px-3.5 file:py-2 file:text-body-sm file:font-semibold file:text-primary-soft-foreground hover:file:opacity-90 cursor-pointer';
 
-export default function Apply({ sections, availableStalls, selectedStall }) {
+export default function Apply({ sections = [], availableStalls = [], selectedStall = null }) {
     const { auth } = usePage().props;
     const user = auth?.user;
 
+    const [step, setStep] = useState(1);
+    const [stepError, setStepError] = useState('');
+
     const { data, setData, post, processing, errors } = useForm({
-        preferred_section_id: selectedStall?.market_section_id ?? '',
-        preferred_stall_id: selectedStall?.id ?? '',
+        preferred_section_id: selectedStall?.market_section_id ? String(selectedStall.market_section_id) : '',
+        preferred_stall_id: selectedStall?.id ? String(selectedStall.id) : '',
         applicant_name: user?.name ?? '',
         phone: user?.phone ?? '',
         email: user?.email ?? '',
@@ -38,35 +51,164 @@ export default function Apply({ sections, availableStalls, selectedStall }) {
         terms: false,
     });
 
+    const errorKeys = Object.keys(errors);
+    const errorList = Object.values(errors);
+
+    useEffect(() => {
+        if (errorKeys.length === 0) {
+            return;
+        }
+        const firstStepWithError = STEPS.find((s) => s.fields.some((f) => errorKeys.includes(f)));
+        if (firstStepWithError) {
+            setStep(firstStepWithError.id);
+        }
+    }, [errorKeys.join(',')]);
+
+    const validateCurrentStep = () => {
+        setStepError('');
+        if (step === 1 && !data.preferred_section_id) {
+            setStepError('Please choose a target market section before continuing.');
+            return false;
+        }
+        if (step === 2) {
+            if (!data.applicant_name.trim() || !data.phone.trim() || !data.email.trim() || !data.address.trim()) {
+                setStepError('Please complete all required applicant details.');
+                return false;
+            }
+        }
+        if (step === 3) {
+            if (!data.business_name.trim() || !data.business_type.trim()) {
+                setStepError('Please enter your business name and line of merchandise.');
+                return false;
+            }
+        }
+        return true;
+    };
+
+    const handleNext = () => {
+        if (validateCurrentStep()) {
+            setStep((s) => Math.min(STEPS.length, s + 1));
+        }
+    };
+
+    const handleBack = () => {
+        setStepError('');
+        setStep((s) => Math.max(1, s - 1));
+    };
+
     const handleSubmit = (event) => {
         event.preventDefault();
+        if (!data.terms) {
+            setStepError('Please certify and agree to the Market Code Ordinances before submitting.');
+            return;
+        }
         post('/apply', { forceFormData: true });
     };
 
-    const errorList = Object.values(errors);
+    const chosenSection = sections.find((s) => String(s.id) === String(data.preferred_section_id));
+    const chosenStall = availableStalls.find((s) => String(s.id) === String(data.preferred_stall_id));
+    const progressPercent = ((step - 1) / (STEPS.length - 1)) * 100;
 
     return (
         <PublicLayout>
             <Head title="Apply for Market Stall - Basista Public Market" />
 
-            <section className="border-b border-slate-800 bg-slate-950 py-12 text-white">
-                <Container>
+            {/* Palengke Photo Header Banner matching Home */}
+            <section className="relative overflow-hidden bg-primary-950 text-white">
+                <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                    <img src="/images/hero.jpg" alt="" className="size-full object-cover object-center" />
+                    <div
+                        className="absolute inset-0"
+                        style={{
+                            background: 'linear-gradient(90deg, rgba(10, 40, 25, 0.78) 0%, rgba(10, 40, 25, 0.45) 45%, transparent 65%)',
+                        }}
+                    />
+                </div>
+                <Container className="relative z-10 py-12 sm:py-16">
                     <div className="max-w-3xl">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">Basista Public Market</p>
-                        <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-                            Market stall rental application
+                        <p className="text-caption font-extrabold uppercase tracking-[0.16em] text-palengke-yellow">
+                            Online Tenancy Application · MEEDO
+                        </p>
+                        <h1 className="mt-2 font-display text-h1 text-white drop-shadow-sm">
+                            Aplikasyon para sa Puwesto
                         </h1>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-300 text-pretty sm:text-base">
-                            Complete the form below. The Municipal Economic Enterprise Development Office (MEEDO) will
-                            evaluate your business credentials.
+                        <p className="mt-2 text-body text-white/90">
+                            Complete the 4 quick steps below. The Basista MEEDO office will evaluate your credentials and
+                            notify you of your stall award.
                         </p>
                     </div>
                 </Container>
+                <div className="awning-stripe awning-terracotta relative z-10" aria-hidden="true" />
             </section>
 
-            <Container className="py-10">
+            <Container className="py-8 sm:py-10">
                 <div className="grid gap-6 lg:grid-cols-[1.65fr_0.85fr]">
-                    <Card className="p-6 sm:p-8">
+                    <Card className="overflow-hidden">
+                        <div className="awning-stripe awning-green" aria-hidden="true" />
+                        <div className="p-6 pt-7 sm:p-8">
+                        {/* Multi-step Progress Header */}
+                        <div className="mb-8">
+                            <div className="flex items-center justify-between text-caption font-semibold text-muted-foreground">
+                                <span>
+                                    Step {step} of {STEPS.length}: <strong className="text-foreground">{STEPS[step - 1].title}</strong>
+                                </span>
+                                <span>{Math.round(progressPercent)}% complete</span>
+                            </div>
+
+                            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
+                                <motion.div
+                                    animate={{ width: `${Math.max(8, progressPercent)}%` }}
+                                    transition={{ duration: DURATION.base, ease: EASE_OUT }}
+                                    className="h-full rounded-full bg-primary"
+                                />
+                            </div>
+
+                            <ol className="mt-4 grid grid-cols-4 gap-2">
+                                {STEPS.map((item) => {
+                                    const isDone = item.id < step;
+                                    const isCurrent = item.id === step;
+                                    const Icon = item.icon;
+
+                                    return (
+                                        <li key={item.id}>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (item.id < step) {
+                                                        setStepError('');
+                                                        setStep(item.id);
+                                                    }
+                                                }}
+                                                disabled={item.id > step}
+                                                aria-current={isCurrent ? 'step' : undefined}
+                                                className={cn(
+                                                    'flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-caption font-semibold transition',
+                                                    isCurrent
+                                                        ? 'border-primary bg-primary-soft text-primary-soft-foreground'
+                                                        : isDone
+                                                          ? 'border-border bg-surface text-foreground hover:bg-surface-muted'
+                                                          : 'cursor-not-allowed border-border/60 bg-surface-muted/40 text-muted-foreground opacity-65',
+                                                )}>
+                                                <span
+                                                    className={cn(
+                                                        'grid size-6 shrink-0 place-items-center rounded-full text-[11px]',
+                                                        isDone
+                                                            ? 'bg-primary text-primary-foreground'
+                                                            : isCurrent
+                                                              ? 'bg-primary text-primary-foreground'
+                                                              : 'bg-surface-sunken text-muted-foreground',
+                                                    )}
+                                                    aria-hidden="true">
+                                                    {isDone ? <Check className="size-3.5" /> : <Icon className="size-3.5" />}
+                                                </span>
+                                                <span className="hidden truncate sm:inline">{item.short}</span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                        </div>
+
                         {errorList.length > 0 && (
                             <div className="mb-6">
                                 <Alert tone="error" title="Please correct the following errors">
@@ -79,297 +221,336 @@ export default function Apply({ sections, availableStalls, selectedStall }) {
                             </div>
                         )}
 
-                        <form onSubmit={handleSubmit} className="space-y-8">
-                            <fieldset>
-                                <SectionLegend step="1" title="Stall selection & preference" />
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <Field
-                                        label="Target market section"
-                                        htmlFor="preferred_section_id"
-                                        required
-                                        error={errors.preferred_section_id}>
-                                        <select
-                                            id="preferred_section_id"
-                                            value={data.preferred_section_id}
-                                            onChange={(event) => setData('preferred_section_id', event.target.value)}
-                                            required
-                                            aria-invalid={Boolean(errors.preferred_section_id)}
-                                            className={inputClass}>
-                                            <option value="">Choose a section</option>
-                                            {sections.map((section) => (
-                                                <option key={section.id} value={section.id}>
-                                                    {section.name} ({section.code}) — base {peso(section.default_monthly_rate)}/mo
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </Field>
+                        {stepError && (
+                            <div className="mb-6">
+                                <Alert tone="warning" title="Missing information">
+                                    {stepError}
+                                </Alert>
+                            </div>
+                        )}
 
-                                    <Field
-                                        label="Preferred specific stall"
-                                        htmlFor="preferred_stall_id"
-                                        hint="Optional — leave blank to accept any available stall in the section."
-                                        error={errors.preferred_stall_id}>
-                                        <select
-                                            id="preferred_stall_id"
-                                            value={data.preferred_stall_id}
-                                            onChange={(event) => setData('preferred_stall_id', event.target.value)}
-                                            aria-invalid={Boolean(errors.preferred_stall_id)}
-                                            className={inputClass}>
-                                            <option value="">Any available stall in section</option>
-                                            {availableStalls.map((stall) => (
-                                                <option key={stall.id} value={stall.id}>
-                                                    {stall.stall_number} ({stall.size_sqm} sqm) — {peso(stall.monthly_rate)}/mo
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </Field>
-                                </div>
-                            </fieldset>
+                        <form onSubmit={handleSubmit}>
+                            <AnimatePresence mode="wait">
+                                {step === 1 && (
+                                    <motion.fieldset
+                                        key="step-1"
+                                        initial={{ opacity: 0, x: 12 }}
+                                        animate={{ opacity: 1, x: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
+                                        exit={{ opacity: 0, x: -12, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+                                        className="space-y-5">
+                                        <legend className="font-display text-h3 text-foreground">
+                                            1. Choose your market section &amp; stall
+                                        </legend>
+                                        <p className="text-body-sm text-muted-foreground">
+                                            Select the trade zone that matches your merchandise. You may also request a specific
+                                            vacant stall.
+                                        </p>
 
-                            <fieldset>
-                                <SectionLegend step="2" title="Applicant personal information" />
-                                <div className="grid gap-4 sm:grid-cols-3">
-                                    <div className="sm:col-span-2">
-                                        <Field label="Full applicant name" htmlFor="applicant_name" required error={errors.applicant_name}>
-                                            <input
-                                                type="text"
-                                                id="applicant_name"
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <Select
+                                                label="Target market section"
+                                                value={data.preferred_section_id}
+                                                onChange={(e) => setData('preferred_section_id', e.target.value)}
+                                                required
+                                                placeholder="Choose a section"
+                                                error={errors.preferred_section_id}
+                                                options={sections.map((section) => ({
+                                                    value: String(section.id),
+                                                    label: `${section.name} (${section.code}) — base ${peso(section.default_monthly_rate)}/mo`,
+                                                }))}
+                                            />
+
+                                            <Select
+                                                label="Preferred specific stall"
+                                                value={data.preferred_stall_id}
+                                                onChange={(e) => setData('preferred_stall_id', e.target.value)}
+                                                placeholder="Any available stall in section"
+                                                hint="Optional — leave blank to accept any available stall in the section."
+                                                error={errors.preferred_stall_id}
+                                                options={availableStalls.map((stall) => ({
+                                                    value: String(stall.id),
+                                                    label: `${stall.stall_number} (${stall.size_sqm} sqm) — ${peso(stall.monthly_rate)}/mo`,
+                                                }))}
+                                            />
+                                        </div>
+                                    </motion.fieldset>
+                                )}
+
+                                {step === 2 && (
+                                    <motion.fieldset
+                                        key="step-2"
+                                        initial={{ opacity: 0, x: 12 }}
+                                        animate={{ opacity: 1, x: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
+                                        exit={{ opacity: 0, x: -12, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+                                        className="space-y-5">
+                                        <legend className="font-display text-h3 text-foreground">
+                                            2. Applicant personal information
+                                        </legend>
+                                        <p className="text-body-sm text-muted-foreground">
+                                            Enter your legal name and active contact details for MEEDO notices and contract
+                                            issuance.
+                                        </p>
+
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <Input
+                                                label="Full applicant name"
                                                 value={data.applicant_name}
-                                                onChange={(event) => setData('applicant_name', event.target.value)}
+                                                onChange={(e) => setData('applicant_name', e.target.value)}
                                                 autoComplete="name"
                                                 required
-                                                aria-invalid={Boolean(errors.applicant_name)}
-                                                className={inputClass}
+                                                error={errors.applicant_name}
                                                 placeholder="e.g. Maria Clara Santos"
                                             />
-                                        </Field>
-                                    </div>
 
-                                    <Field label="Contact phone number" htmlFor="phone" required error={errors.phone}>
-                                        <input
-                                            type="tel"
-                                            id="phone"
-                                            value={data.phone}
-                                            onChange={(event) => setData('phone', event.target.value)}
-                                            autoComplete="tel"
-                                            inputMode="tel"
-                                            required
-                                            aria-invalid={Boolean(errors.phone)}
-                                            className={inputClass}
-                                            placeholder="0918-123-4567"
-                                        />
-                                    </Field>
-                                </div>
-
-                                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                                    <Field label="Email address" htmlFor="email" required error={errors.email}>
-                                        <input
-                                            type="email"
-                                            id="email"
-                                            value={data.email}
-                                            onChange={(event) => setData('email', event.target.value)}
-                                            autoComplete="email"
-                                            autoCorrect="off"
-                                            spellCheck={false}
-                                            required
-                                            aria-invalid={Boolean(errors.email)}
-                                            className={inputClass}
-                                            placeholder="maria@example.com"
-                                        />
-                                    </Field>
-
-                                    <Field
-                                        label="Barangay & street address in Basista"
-                                        htmlFor="address"
-                                        required
-                                        error={errors.address}>
-                                        <input
-                                            type="text"
-                                            id="address"
-                                            value={data.address}
-                                            onChange={(event) => setData('address', event.target.value)}
-                                            autoComplete="street-address"
-                                            required
-                                            aria-invalid={Boolean(errors.address)}
-                                            className={inputClass}
-                                            placeholder="e.g. Brgy. Poblacion, Basista, Pangasinan"
-                                        />
-                                    </Field>
-                                </div>
-                            </fieldset>
-
-                            <fieldset>
-                                <SectionLegend step="3" title="Business details" />
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <Field
-                                        label="Proposed business / trade name"
-                                        htmlFor="business_name"
-                                        required
-                                        error={errors.business_name}>
-                                        <input
-                                            type="text"
-                                            id="business_name"
-                                            value={data.business_name}
-                                            onChange={(event) => setData('business_name', event.target.value)}
-                                            autoComplete="organization"
-                                            required
-                                            aria-invalid={Boolean(errors.business_name)}
-                                            className={inputClass}
-                                            placeholder="e.g. Maria Fresh Farm Produce & Fruits"
-                                        />
-                                    </Field>
-
-                                    <Field
-                                        label="Nature / line of merchandise"
-                                        htmlFor="business_type"
-                                        required
-                                        error={errors.business_type}>
-                                        <input
-                                            type="text"
-                                            id="business_type"
-                                            value={data.business_type}
-                                            onChange={(event) => setData('business_type', event.target.value)}
-                                            required
-                                            aria-invalid={Boolean(errors.business_type)}
-                                            className={inputClass}
-                                            placeholder="e.g. Fresh meat, seafood, RTW clothing, grains"
-                                        />
-                                    </Field>
-                                </div>
-                            </fieldset>
-
-                            <fieldset>
-                                <SectionLegend step="4" title="Supporting documents" />
-                                <p className="mb-4 text-sm text-slate-500">
-                                    Upload scanned copies or clear photos. JPEG, PNG, or PDF up to 4 MB each.
-                                </p>
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                                        <Field label="Valid government ID" htmlFor="valid_id" error={errors.valid_id}>
-                                            <input
-                                                type="file"
-                                                id="valid_id"
-                                                accept=".jpg,.jpeg,.png,.pdf"
-                                                onChange={(event) => setData('valid_id', event.target.files[0] ?? null)}
-                                                aria-invalid={Boolean(errors.valid_id)}
-                                                className={fileClass}
+                                            <Input
+                                                label="Contact phone number"
+                                                type="tel"
+                                                inputMode="tel"
+                                                value={data.phone}
+                                                onChange={(e) => setData('phone', e.target.value)}
+                                                autoComplete="tel"
+                                                required
+                                                error={errors.phone}
+                                                placeholder="0918-123-4567"
                                             />
-                                        </Field>
-                                    </div>
 
-                                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                                        <Field
-                                            label="Barangay business clearance"
-                                            htmlFor="barangay_clearance"
-                                            hint="Issued by your barangay of residence in Basista."
-                                            error={errors.barangay_clearance}>
-                                            <input
-                                                type="file"
-                                                id="barangay_clearance"
-                                                accept=".jpg,.jpeg,.png,.pdf"
-                                                onChange={(event) => setData('barangay_clearance', event.target.files[0] ?? null)}
-                                                aria-invalid={Boolean(errors.barangay_clearance)}
-                                                className={fileClass}
+                                            <Input
+                                                label="Email address"
+                                                type="email"
+                                                value={data.email}
+                                                onChange={(e) => setData('email', e.target.value)}
+                                                autoComplete="email"
+                                                autoCorrect="off"
+                                                spellCheck={false}
+                                                required
+                                                error={errors.email}
+                                                placeholder="maria@example.com"
                                             />
-                                        </Field>
-                                    </div>
 
-                                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                                        <Field label="2x2 ID photo" htmlFor="id_photo" hint="Recent photo with white background." error={errors.id_photo}>
-                                            <input
-                                                type="file"
-                                                id="id_photo"
-                                                accept="image/*"
-                                                onChange={(event) => setData('id_photo', event.target.files[0] ?? null)}
-                                                aria-invalid={Boolean(errors.id_photo)}
-                                                className={fileClass}
+                                            <Input
+                                                label="Barangay & street address in Basista"
+                                                value={data.address}
+                                                onChange={(e) => setData('address', e.target.value)}
+                                                autoComplete="street-address"
+                                                required
+                                                error={errors.address}
+                                                placeholder="e.g. Brgy. Poblacion, Basista, Pangasinan"
                                             />
-                                        </Field>
-                                    </div>
+                                        </div>
+                                    </motion.fieldset>
+                                )}
 
-                                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                                        <Field
-                                            label="DTI registration / Mayor's Permit"
-                                            htmlFor="dti_permit"
-                                            hint="If existing, or the DTI application receipt."
-                                            error={errors.dti_permit}>
-                                            <input
-                                                type="file"
-                                                id="dti_permit"
-                                                accept=".jpg,.jpeg,.png,.pdf"
-                                                onChange={(event) => setData('dti_permit', event.target.files[0] ?? null)}
-                                                aria-invalid={Boolean(errors.dti_permit)}
-                                                className={fileClass}
+                                {step === 3 && (
+                                    <motion.fieldset
+                                        key="step-3"
+                                        initial={{ opacity: 0, x: 12 }}
+                                        animate={{ opacity: 1, x: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
+                                        exit={{ opacity: 0, x: -12, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+                                        className="space-y-5">
+                                        <legend className="font-display text-h3 text-foreground">
+                                            3. Business details
+                                        </legend>
+                                        <p className="text-body-sm text-muted-foreground">
+                                            Tell MEEDO about your trade name and merchandise so we can match zoning guidelines.
+                                        </p>
+
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <Input
+                                                label="Proposed business / trade name"
+                                                value={data.business_name}
+                                                onChange={(e) => setData('business_name', e.target.value)}
+                                                autoComplete="organization"
+                                                required
+                                                error={errors.business_name}
+                                                placeholder="e.g. Maria Fresh Farm Produce"
                                             />
-                                        </Field>
-                                    </div>
-                                </div>
-                            </fieldset>
 
-                            <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-900">
-                                <input
-                                    type="checkbox"
-                                    id="terms"
-                                    checked={data.terms}
-                                    onChange={(event) => setData('terms', event.target.checked)}
-                                    required
-                                    className="mt-0.5 size-4 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500"
-                                />
-                                <label htmlFor="terms" className="cursor-pointer leading-relaxed">
-                                    I certify that all information supplied above is true and correct. I agree to abide by the
-                                    Market Code Ordinances and sanitation regulations of the Municipality of Basista,
-                                    Pangasinan.
-                                </label>
-                            </div>
+                                            <Input
+                                                label="Nature / line of merchandise"
+                                                value={data.business_type}
+                                                onChange={(e) => setData('business_type', e.target.value)}
+                                                required
+                                                error={errors.business_type}
+                                                placeholder="e.g. Fresh vegetables, meat, RTW clothing"
+                                            />
+                                        </div>
+                                    </motion.fieldset>
+                                )}
 
-                            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
-                                <Link
-                                    href="/stalls"
-                                    className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-slate-600 hover:text-slate-900">
-                                    Cancel
-                                </Link>
-                                <Button type="submit" size="lg" disabled={processing}>
-                                    <i className="fa-solid fa-paper-plane" aria-hidden="true"></i>
-                                    {processing ? 'Submitting…' : 'Submit lease application'}
-                                </Button>
+                                {step === 4 && (
+                                    <motion.fieldset
+                                        key="step-4"
+                                        initial={{ opacity: 0, x: 12 }}
+                                        animate={{ opacity: 1, x: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
+                                        exit={{ opacity: 0, x: -12, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+                                        className="space-y-6">
+                                        <legend className="font-display text-h3 text-foreground">
+                                            4. Supporting documents &amp; confirmation
+                                        </legend>
+                                        <p className="text-body-sm text-muted-foreground">
+                                            Upload scanned copies or clear photos (JPEG, PNG, or PDF up to 4 MB each).
+                                        </p>
+
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <div className="rounded-card border border-border bg-surface-muted/50 p-4">
+                                                <Field label="Valid government ID" htmlFor="valid_id" error={errors.valid_id}>
+                                                    <input
+                                                        type="file"
+                                                        id="valid_id"
+                                                        accept=".jpg,.jpeg,.png,.pdf"
+                                                        onChange={(e) => setData('valid_id', e.target.files[0] ?? null)}
+                                                        className={FILE_INPUT_CLASS}
+                                                    />
+                                                </Field>
+                                            </div>
+
+                                            <div className="rounded-card border border-border bg-surface-muted/50 p-4">
+                                                <Field
+                                                    label="Barangay business clearance"
+                                                    htmlFor="barangay_clearance"
+                                                    hint="Issued by your barangay in Basista."
+                                                    error={errors.barangay_clearance}>
+                                                    <input
+                                                        type="file"
+                                                        id="barangay_clearance"
+                                                        accept=".jpg,.jpeg,.png,.pdf"
+                                                        onChange={(e) => setData('barangay_clearance', e.target.files[0] ?? null)}
+                                                        className={FILE_INPUT_CLASS}
+                                                    />
+                                                </Field>
+                                            </div>
+
+                                            <div className="rounded-card border border-border bg-surface-muted/50 p-4">
+                                                <Field
+                                                    label="2x2 ID photo"
+                                                    htmlFor="id_photo"
+                                                    hint="Recent photo with white background."
+                                                    error={errors.id_photo}>
+                                                    <input
+                                                        type="file"
+                                                        id="id_photo"
+                                                        accept="image/*"
+                                                        onChange={(e) => setData('id_photo', e.target.files[0] ?? null)}
+                                                        className={FILE_INPUT_CLASS}
+                                                    />
+                                                </Field>
+                                            </div>
+
+                                            <div className="rounded-card border border-border bg-surface-muted/50 p-4">
+                                                <Field
+                                                    label="DTI registration / Mayor's Permit"
+                                                    htmlFor="dti_permit"
+                                                    hint="If existing, or DTI application receipt."
+                                                    error={errors.dti_permit}>
+                                                    <input
+                                                        type="file"
+                                                        id="dti_permit"
+                                                        accept=".jpg,.jpeg,.png,.pdf"
+                                                        onChange={(e) => setData('dti_permit', e.target.files[0] ?? null)}
+                                                        className={FILE_INPUT_CLASS}
+                                                    />
+                                                </Field>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-start gap-3 rounded-card border border-primary/25 bg-primary-soft/60 p-4 text-body-sm text-primary-soft-foreground">
+                                            <input
+                                                type="checkbox"
+                                                id="terms"
+                                                checked={data.terms}
+                                                onChange={(e) => setData('terms', e.target.checked)}
+                                                required
+                                                className="mt-1 size-4 rounded border-primary accent-primary"
+                                            />
+                                            <label htmlFor="terms" className="cursor-pointer leading-relaxed">
+                                                I certify that all information supplied above is true and correct. I agree to
+                                                abide by the Market Code Ordinances and sanitation regulations of the
+                                                Municipality of Basista, Pangasinan.
+                                            </label>
+                                        </div>
+                                    </motion.fieldset>
+                                )}
+                            </AnimatePresence>
+
+                            {/* Step Navigation Footer */}
+                            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+                                {step > 1 ? (
+                                    <Button type="button" variant="outline" onClick={handleBack} leftIcon={<ArrowLeft className="size-4" />}>
+                                        Previous step
+                                    </Button>
+                                ) : (
+                                    <Link
+                                        href="/stalls"
+                                        className="inline-flex min-h-11 items-center rounded-control px-3 text-body-sm font-semibold text-muted-foreground hover:text-foreground">
+                                        Cancel
+                                    </Link>
+                                )}
+
+                                {step < STEPS.length ? (
+                                    <Button type="button" onClick={handleNext} rightIcon={<ArrowRight className="size-4" />}>
+                                        Continue
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        type="submit"
+                                        variant="primary"
+                                        size="lg"
+                                        loading={processing}
+                                        leftIcon={<Send className="size-4" />}>
+                                        {processing ? 'Submitting…' : 'Submit lease application'}
+                                    </Button>
+                                )}
                             </div>
                         </form>
+                        </div>
                     </Card>
 
-                    <aside className="space-y-6">
-                        <Card className="p-6 lg:sticky lg:top-24">
-                            <h2 className="text-base font-bold text-slate-900">What you&apos;ll need</h2>
-                            <ul className="mt-4 space-y-3 text-sm text-slate-600">
-                                {[
-                                    'Valid government-issued ID',
-                                    'Barangay business clearance',
-                                    '2x2 ID photo',
-                                    'DTI registration or application receipt',
-                                ].map((item) => (
-                                    <li key={item} className="flex items-start gap-2.5">
-                                        <i className="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i>
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="mt-5 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500">
-                                Applications are evaluated in the order received. Keep your reference number after
-                                submitting so you can track the status.
+                    {/* Live Application Summary & Checklist Sidebar */}
+                    <aside className="space-y-5">
+                        <Card padding="md" className="lg:sticky lg:top-24 space-y-5">
+                            <div>
+                                <Badge tone="primary" size="sm">Live summary</Badge>
+                                <h2 className="mt-2 font-display text-h4 text-foreground">Your selection</h2>
+                                <dl className="mt-3 space-y-2 rounded-control border border-border bg-surface-muted/60 p-3.5 text-body-sm">
+                                    <div className="flex justify-between gap-2">
+                                        <dt className="text-muted-foreground">Section</dt>
+                                        <dd className="text-right font-semibold text-foreground">
+                                            {chosenSection ? chosenSection.name : 'Not selected'}
+                                        </dd>
+                                    </div>
+                                    <div className="flex justify-between gap-2">
+                                        <dt className="text-muted-foreground">Stall</dt>
+                                        <dd className="text-right font-semibold text-foreground">
+                                            {chosenStall ? `Stall ${chosenStall.stall_number}` : 'Any available'}
+                                        </dd>
+                                    </div>
+                                    {(chosenStall || chosenSection) && (
+                                        <div className="flex justify-between gap-2 border-t border-border pt-2">
+                                            <dt className="text-muted-foreground">Est. monthly rate</dt>
+                                            <dd className="font-bold text-primary">
+                                                {peso(chosenStall?.monthly_rate ?? chosenSection?.default_monthly_rate)}
+                                            </dd>
+                                        </div>
+                                    )}
+                                </dl>
                             </div>
-                        </Card>
 
-                        <Card as="section" className="bg-slate-900 p-6 text-white">
-                            <h2 className="flex items-center gap-2 text-sm font-bold">
-                                <i className="fa-solid fa-headset text-emerald-400" aria-hidden="true"></i>
-                                Need help?
-                            </h2>
-                            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                                Visit the MEEDO office at the Basista Municipal Hall or email us for assistance with your
-                                application.
-                            </p>
-                            <a href="mailto:meedo@basista.gov.ph" className="mt-3 inline-block text-sm font-semibold text-emerald-300 underline">
-                                meedo@basista.gov.ph
-                            </a>
+                            <div className="border-t border-border pt-4">
+                                <h3 className="font-display text-body font-bold text-foreground">What you&apos;ll need</h3>
+                                <ul className="mt-3 space-y-2.5 text-body-sm text-muted-foreground">
+                                    {[
+                                        'Valid government-issued ID',
+                                        'Barangay business clearance',
+                                        '2x2 ID photo (white background)',
+                                        'DTI registration or application receipt',
+                                    ].map((item) => (
+                                        <li key={item} className="flex items-start gap-2">
+                                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                                            <span>{item}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
                         </Card>
                     </aside>
                 </div>

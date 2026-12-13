@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\MarketSection;
 use App\Models\RentalApplication;
 use App\Models\Stall;
+use App\Services\FileStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -60,10 +61,21 @@ class PublicController extends Controller
             });
         }
 
-        $stalls = $query->paginate(12)->withQueryString();
-        $sections = MarketSection::all();
+        $stalls = $query->paginate(60)->withQueryString();
+        $allStalls = Stall::with(['section', 'currentVendor'])
+            ->orderBy('market_section_id')
+            ->orderBy('grid_x')
+            ->orderBy('grid_y')
+            ->orderBy('stall_number')
+            ->get();
+        $sections = MarketSection::withCount([
+            'stalls',
+            'stalls as available_stalls_count' => function ($q) {
+                $q->where('status', 'available');
+            },
+        ])->get();
 
-        return Inertia::render('Public/Stalls', compact('stalls', 'sections', 'sectionId', 'status', 'search'));
+        return Inertia::render('Public/Stalls', compact('stalls', 'allStalls', 'sections', 'sectionId', 'status', 'search'));
     }
 
     public function stallDetail($id)
@@ -87,7 +99,7 @@ class PublicController extends Controller
         return Inertia::render('Public/Apply', compact('sections', 'availableStalls', 'selectedStall'));
     }
 
-    public function submitApply(Request $request)
+    public function submitApply(Request $request, FileStorageService $fileStorage)
     {
         $validated = $request->validate([
             'applicant_name' => 'required|string|max:255',
@@ -107,16 +119,16 @@ class PublicController extends Controller
         $referenceNo = 'APP-'.date('Y').'-'.strtoupper(Str::random(5));
 
         $validIdPath = $request->hasFile('valid_id')
-            ? $request->file('valid_id')->store('applications/ids', 'public')
+            ? $fileStorage->store($request->file('valid_id'), 'applications/ids')
             : null;
         $clearancePath = $request->hasFile('barangay_clearance')
-            ? $request->file('barangay_clearance')->store('applications/clearances', 'public')
+            ? $fileStorage->store($request->file('barangay_clearance'), 'applications/clearances')
             : null;
         $dtiPath = $request->hasFile('dti_permit')
-            ? $request->file('dti_permit')->store('applications/dti', 'public')
+            ? $fileStorage->store($request->file('dti_permit'), 'applications/dti')
             : null;
         $photoPath = $request->hasFile('id_photo')
-            ? $request->file('id_photo')->store('applications/photos', 'public')
+            ? $fileStorage->store($request->file('id_photo'), 'applications/photos')
             : null;
 
         $application = RentalApplication::create([

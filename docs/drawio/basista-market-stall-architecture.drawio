@@ -1,0 +1,255 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T06:08:00.000Z" agent="Antigravity AI" version="24.0.0" type="device">
+  <diagram id="basista-system-architecture" name="Basista Market System Architecture">
+    <mxGraphModel dx="1280" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="720" math="0" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ===================================================== -->
+        <!-- LEFT: ACTORS (USERS)                                  -->
+        <!-- ===================================================== -->
+
+        <!-- Actor Group 1: Stall Vendors / Applicants (3 silhouettes) -->
+        <mxCell id="actor_vendor_left" value="" style="shape=mxgraph.basic.person;fillColor=#111827;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="78" y="348" width="26" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor_vendor_right" value="" style="shape=mxgraph.basic.person;fillColor=#111827;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="136" y="348" width="26" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor_vendor_center" value="" style="shape=mxgraph.basic.person;fillColor=#0F172A;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="103" y="338" width="34" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="lbl_vendors" value="&lt;b&gt;Stall Vendors /&lt;br&gt;Applicants&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;fontSize=13;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="50" y="400" width="140" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Actor Group 2: Market Admin / Collector -->
+        <mxCell id="actor_admin_bg" value="" style="ellipse;fillColor=#E0F2FE;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="92" y="492" width="56" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor_admin_icon" value="" style="shape=mxgraph.basic.person;fillColor=#0369A1;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="106" y="502" width="28" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="lbl_admin" value="&lt;b&gt;Market Admin /&lt;br&gt;Collector&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;fontSize=13;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="50" y="554" width="140" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- CENTER BOTTOM: CLIENT DEVICES (DESKTOP + MOBILE)      -->
+        <!-- ===================================================== -->
+        <mxCell id="client_group" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="360" y="385" width="250" height="190" as="geometry"/>
+        </mxCell>
+        <!-- Desktop Monitor Outer Frame -->
+        <mxCell id="client_monitor_outer" value="" style="rounded=1;arcSize=10;fillColor=#E0F7FA;strokeColor=#000000;strokeWidth=4;" vertex="1" parent="client_group">
+          <mxGeometry x="10" y="10" width="200" height="135" as="geometry"/>
+        </mxCell>
+        <!-- Desktop Monitor Inner Screen -->
+        <mxCell id="client_monitor_screen" value="" style="rounded=1;arcSize=6;fillColor=#A8ECF4;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="client_group">
+          <mxGeometry x="22" y="22" width="176" height="108" as="geometry"/>
+        </mxCell>
+        <!-- Desktop Stand Neck -->
+        <mxCell id="client_stand_neck" value="" style="rectangle;fillColor=#2EA8B8;strokeColor=none;" vertex="1" parent="client_group">
+          <mxGeometry x="96" y="145" width="28" height="24" as="geometry"/>
+        </mxCell>
+        <!-- Desktop Stand Base -->
+        <mxCell id="client_stand_base" value="" style="rounded=1;arcSize=40;fillColor=#2EA8B8;strokeColor=none;" vertex="1" parent="client_group">
+          <mxGeometry x="66" y="166" width="88" height="10" as="geometry"/>
+        </mxCell>
+        <!-- Overlapping Tablet / Mobile Device -->
+        <mxCell id="client_mobile_outer" value="" style="rounded=1;arcSize=16;fillColor=#E0F7FA;strokeColor=#000000;strokeWidth=4;" vertex="1" parent="client_group">
+          <mxGeometry x="148" y="68" width="84" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_mobile_screen" value="" style="rounded=1;arcSize=10;fillColor=#A8ECF4;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="client_group">
+          <mxGeometry x="158" y="80" width="64" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_mobile_btn" value="" style="ellipse;fillColor=#2EA8B8;strokeColor=none;" vertex="1" parent="client_group">
+          <mxGeometry x="186" y="168" width="8" height="8" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="lbl_client_devices" value="&lt;b&gt;Web Browser (Desktop &amp;amp; Mobile)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#000000;font-size:11px;&quot;&gt;React 19, Inertia.js, Tailwind CSS&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=top;fontSize=12;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="345" y="575" width="265" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Arrows: Actors -> Client Devices -->
+        <mxCell id="arr_vendor_client" value="Portal Access" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=open;endFill=0;endSize=8;fontSize=10;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="190" y="385" as="sourcePoint"/>
+            <mxPoint x="355" y="435" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arr_admin_client" value="Admin &amp; POS Access" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=open;endFill=0;endSize=8;fontSize=10;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="190" y="530" as="sourcePoint"/>
+            <mxPoint x="355" y="510" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- CENTER TOP: INTERNET CLOUD                            -->
+        <!-- ===================================================== -->
+        <mxCell id="cloud_internet" value="&lt;b style=&quot;font-size:22px;&quot;&gt;Internet&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#000000;&quot;&gt;HTTPS / HTTP&lt;/span&gt;" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=4;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="355" y="95" width="250" height="165" as="geometry"/>
+        </mxCell>
+
+        <!-- Vertical Arrows: Client <-> Internet -->
+        <mxCell id="arr_client_to_net" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=open;endFill=0;endSize=8;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="462" y="380" as="sourcePoint"/>
+            <mxPoint x="462" y="275" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_req_input" value="&lt;b&gt;Request / Input&lt;/b&gt;" style="text;html=1;align=right;verticalAlign=middle;fontSize=11;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="345" y="315" width="108" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arr_net_to_client" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=open;endFill=0;endSize=8;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="498" y="275" as="sourcePoint"/>
+            <mxPoint x="498" y="380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_res_output" value="&lt;b&gt;Response / Output&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="506" y="315" width="120" height="24" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- HORIZONTAL ARROWS: INTERNET <-> SYSTEM SERVER CARD    -->
+        <!-- ===================================================== -->
+        <mxCell id="badge_request" value="Request" style="rounded=1;arcSize=30;fillColor=none;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="646" y="132" width="78" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="arr_net_to_sys" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="168" as="sourcePoint"/>
+            <mxPoint x="745" y="168" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arr_sys_to_net" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="745" y="190" as="sourcePoint"/>
+            <mxPoint x="625" y="190" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="badge_response" value="Response" style="rounded=1;arcSize=30;fillColor=none;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="646" y="202" width="78" height="24" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- RIGHT: SYSTEM SERVER CONTAINER CARD                   -->
+        <!-- ===================================================== -->
+        <mxCell id="system_card" value="" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#000000;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="65" width="380" height="415" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="lbl_system_title" value="&lt;b&gt;Basista Public Market Stall&lt;br&gt;Management System&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="780" y="78" width="340" height="42" as="geometry"/>
+        </mxCell>
+
+        <!-- Web Server Vector Icon (Tower + Monitor) -->
+        <mxCell id="server_icon_group" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="890" y="126" width="120" height="82" as="geometry"/>
+        </mxCell>
+        <!-- Server Tower -->
+        <mxCell id="srv_tower" value="" style="rounded=1;arcSize=8;fillColor=#334155;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="8" y="4" width="34" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="srv_slot1" value="" style="rectangle;fillColor=#94A3B8;strokeColor=none;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="14" y="14" width="22" height="5" as="geometry"/>
+        </mxCell>
+        <mxCell id="srv_slot2" value="" style="rectangle;fillColor=#94A3B8;strokeColor=none;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="14" y="24" width="22" height="5" as="geometry"/>
+        </mxCell>
+        <mxCell id="srv_led" value="" style="ellipse;fillColor=#22C55E;strokeColor=none;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="22" y="58" width="6" height="6" as="geometry"/>
+        </mxCell>
+        <!-- Server Monitor -->
+        <mxCell id="srv_screen_outer" value="" style="rounded=1;arcSize=8;fillColor=#1E293B;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="48" y="18" width="64" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="srv_screen_inner" value="" style="rounded=1;arcSize=4;fillColor=#38BDF8;strokeColor=none;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="53" y="23" width="54" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="srv_stand" value="" style="rectangle;fillColor=#475569;strokeColor=none;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="72" y="62" width="16" height="10" as="geometry"/>
+        </mxCell>
+        <mxCell id="srv_base" value="" style="rounded=1;arcSize=30;fillColor=#475569;strokeColor=none;" vertex="1" parent="server_icon_group">
+          <mxGeometry x="60" y="71" width="40" height="5" as="geometry"/>
+        </mxCell>
+
+        <!-- Web Server Label -->
+        <mxCell id="lbl_web_server" value="&lt;b style=&quot;font-size:15px;&quot;&gt;Web Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#000000;&quot;&gt;Laravel 13 (PHP 8.3), JavaScript, SQL&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=top;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="820" y="214" width="260" height="42" as="geometry"/>
+        </mxCell>
+
+        <!-- File System Node (Bottom-Left inside card) -->
+        <mxCell id="icon_filesystem" value="" style="shape=folder;fontStyle=1;tabWidth=20;tabHeight=10;tabPosition=left;html=1;boundedLbl=1;fillColor=#A8ECF4;strokeColor=#000000;strokeWidth=2.5;" vertex="1" parent="1">
+          <mxGeometry x="825" y="330" width="52" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lbl_filesystem" value="&lt;b style=&quot;font-size:14px;&quot;&gt;File System&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10.5px;color:#000000;&quot;&gt;HTML, CSS, Uploaded IDs,&lt;br&gt;Permits, Payment Proofs&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=top;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="776" y="378" width="150" height="65" as="geometry"/>
+        </mxCell>
+
+        <!-- Database Node (Bottom-Right inside card) -->
+        <mxCell id="icon_database" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=9;fillColor=#A8ECF4;strokeColor=#000000;strokeWidth=2.5;" vertex="1" parent="1">
+          <mxGeometry x="1028" y="324" width="44" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="lbl_database" value="&lt;b style=&quot;font-size:14px;&quot;&gt;Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10.5px;color:#000000;&quot;&gt;MySQL / MariaDB /&lt;br&gt;SQLite&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=top;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="975" y="378" width="150" height="65" as="geometry"/>
+        </mxCell>
+
+        <!-- Bidirectional Orthogonal Connectors inside System Card -->
+        <!-- Web Server <-> File System (outer left path) -->
+        <mxCell id="arr_srv_fs_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#000000;strokeWidth=1.8;startArrow=classic;startFill=1;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="865" y="232" as="sourcePoint"/>
+            <mxPoint x="838" y="324" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="838" y="232"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- Web Server <-> File System (inner read/write path) -->
+        <mxCell id="arr_srv_fs_2" value="Read / Write" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="920" y="260" as="sourcePoint"/>
+            <mxPoint x="884" y="352" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="920" y="352"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Web Server <-> Database (outer right path) -->
+        <mxCell id="arr_srv_db_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#000000;strokeWidth=1.8;startArrow=classic;startFill=1;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1035" y="232" as="sourcePoint"/>
+            <mxPoint x="1062" y="318" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1062" y="232"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- Web Server <-> Database (inner query path) -->
+        <mxCell id="arr_srv_db_2" value="SQL Queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="980" y="260" as="sourcePoint"/>
+            <mxPoint x="1020" y="352" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="980" y="352"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- BOTTOM FIGURE CAPTION                                 -->
+        <!-- ===================================================== -->
+        <mxCell id="caption_arch" value="&lt;i&gt;Layered Web System Architecture — Basista Public Market Stall Rental &amp;amp; Payment Monitoring System&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="200" y="650" width="800" height="30" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

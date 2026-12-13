@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph INPUT ["INPUT"]
+        direction TB
+        I_TITLE["Existing Process of Market Stall Rental & Payment Monitoring"]
+        I_STAKE["Stakeholders' Information:"]
+        I_BODY["• Public Applicant Data: Personal credentials, valid ID, 2x2 photo, barangay clearance, DTI permit<br>• Stall & Section Data: Stall numbers, section type, dimensions, rental rates<br>• Billing Data: Monthly base rent, electricity kWh, water m³ readings<br>• Payment Data: OTC cash tendered, GCash/Maya reference numbers and receipts"]
+        I_TITLE --- I_STAKE --- I_BODY
+    end
+
+    subgraph PROCESS ["PROCESS"]
+        direction TB
+        P_TITLE["Development of the Basista Public Market Stall Rental and Payment Monitoring System"]
+        P_BODY["• System Architecture & UI/UX Design (React, Inertia.js, Modern Web Guidance)<br>• Public 2D Stall Map, Vacancy Tracking, and Online Application Wizard<br>• MEEDO Application Review, Lease Contract Execution, and Account Provisioning<br>• Monthly Assessment Engine: Rent, Utility Computation, and 25% Surcharge<br>• Cashier POS & Online Payment Verification Lightbox<br>• System Testing & Evaluation (Unit, Feature, User Acceptance Testing - UAT)"]
+        P_TITLE --- P_BODY
+    end
+
+    subgraph OUTPUT ["OUTPUT"]
+        direction TB
+        O_TITLE["Developed Basista Public Market Stall Rental and Payment Monitoring System"]
+        O_BODY["• Functional Web System with Public, Admin, Vendor, and Cashier Portals<br>• Interactive 2D Floor Plan with Real-Time Vacancy Statuses<br>• Monthly Statements of Account (SOA) and 58mm / A4 Official Receipts (O.R.)<br>• Daily Collection & Remittance Journals and COA Audit Reports<br>• Evaluated System Performance and User Satisfaction (ISO 25010)"]
+        O_TITLE --- O_BODY
+    end
+
+    INPUT ==> PROCESS ==> OUTPUT
+    OUTPUT -. Feedback & Evaluation Loop .-> INPUT
+    OUTPUT -. Continuous System Refinement .-> PROCESS

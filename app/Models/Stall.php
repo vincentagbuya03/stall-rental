@@ -22,6 +22,8 @@ class Stall extends Model
         'location_notes',
         'grid_x',
         'grid_y',
+        'map_x',
+        'map_y',
     ];
 
     public function section(): BelongsTo
@@ -56,7 +58,7 @@ class Stall extends Model
 
     public function getStatusBadgeAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             'available' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
             'occupied' => 'bg-blue-100 text-blue-800 border-blue-300',
             'under_maintenance' => 'bg-amber-100 text-amber-800 border-amber-300',

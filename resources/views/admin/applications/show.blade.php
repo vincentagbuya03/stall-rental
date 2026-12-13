@@ -87,7 +87,7 @@
                         </div>
                         <div class="pt-3">
                             @if($application->valid_id_path)
-                                <a href="{{ asset('storage/' . $application->valid_id_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
+                                <a href="{{ \App\Services\FileStorageService::url($application->valid_id_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
                                     <i class="fa-solid fa-eye"></i> View Document
                                 </a>
                             @else
@@ -104,7 +104,7 @@
                         </div>
                         <div class="pt-3">
                             @if($application->barangay_clearance_path)
-                                <a href="{{ asset('storage/' . $application->barangay_clearance_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
+                                <a href="{{ \App\Services\FileStorageService::url($application->barangay_clearance_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
                                     <i class="fa-solid fa-eye"></i> View Document
                                 </a>
                             @else
@@ -121,7 +121,7 @@
                         </div>
                         <div class="pt-3">
                             @if($application->id_photo_path)
-                                <a href="{{ asset('storage/' . $application->id_photo_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
+                                <a href="{{ \App\Services\FileStorageService::url($application->id_photo_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
                                     <i class="fa-solid fa-eye"></i> View Photo
                                 </a>
                             @else
@@ -138,7 +138,7 @@
                         </div>
                         <div class="pt-3">
                             @if($application->dti_permit_path)
-                                <a href="{{ asset('storage/' . $application->dti_permit_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
+                                <a href="{{ \App\Services\FileStorageService::url($application->dti_permit_path) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold inline-flex items-center gap-1.5 text-[11px]">
                                     <i class="fa-solid fa-eye"></i> View Document
                                 </a>
                             @else

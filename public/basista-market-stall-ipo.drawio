@@ -1,0 +1,112 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T14:32:00.000Z" agent="Antigravity AI" version="24.0.0" type="device">
+  <diagram id="basista-ipo-model" name="Basista Market System IPO Model">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="860" math="0" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ========================================== -->
+        <!-- HEADER & TITLE                             -->
+        <!-- ========================================== -->
+        <mxCell id="header_banner" value="&lt;b style=&quot;font-size: 18px;&quot;&gt;INPUT - PROCESS - OUTPUT (IPO) MODEL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;Basista Public Market Stall Rental &amp;amp; Payment Monitoring System • LGU Basista, Pangasinan&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="25" width="1360" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- MAIN COLUMNS: INPUT, PROCESS, OUTPUT       -->
+        <!-- ========================================== -->
+        <mxCell id="col_input" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;1. INPUT&lt;/b&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;verticalAlign=top;spacingTop=12;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="105" width="410" height="575" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="col_process" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;2. PROCESS&lt;/b&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;verticalAlign=top;spacingTop=12;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="485" y="105" width="490" height="575" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="col_output" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;3. OUTPUT&lt;/b&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;verticalAlign=top;spacingTop=12;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="105" width="390" height="575" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- INPUT NODES                                -->
+        <!-- ========================================== -->
+        <mxCell id="in_public" value="&lt;b&gt;A. Public / Citizen Applicant Data&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• Personal &amp;amp; Business Credentials (Name, TIN, Contact)&lt;br&gt;• Selected Stall ID &amp;amp; Preferred Section Code&lt;br&gt;• Uploaded Documents: Valid Govt ID, 2x2 Photo,&lt;br&gt;  Barangay Clearance, DTI Certificate (PDF/PNG)&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="60" y="148" width="370" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="in_vendor" value="&lt;b&gt;B. Registered Vendor / Tenant Data&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• Portal Auth Credentials (Email, Password)&lt;br&gt;• E-Payment Proof: GCash/Maya Screenshot &amp;amp; Ref #&lt;br&gt;• Stall Maintenance Ticket (Photo, Category, Description)&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="60" y="252" width="370" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="in_admin" value="&lt;b&gt;C. MEEDO Administrator Parameters&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• Section Classifications &amp;amp; Rental Rate per Sqm&lt;br&gt;• Application Disposition: Approve / Reject with citation&lt;br&gt;• Lease Terms (Deposit, Duration, Permitted Trade)&lt;br&gt;• Utility Meter Consumption Readings (kWh &amp;amp; m³)&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="60" y="348" width="370" height="95" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="in_cashier" value="&lt;b&gt;D. Treasury Cashier POS Inputs&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• Over-the-Counter Cash Tendered by Tenant&lt;br&gt;• Verification Decisions on GCash/Maya Proof Queue&lt;br&gt;• Daily Cash Drawer Opening Float Balance&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="60" y="458" width="370" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="in_cron" value="&lt;b&gt;E. Automated System Timers &amp;amp; Triggers&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• 1st of Month Automated Batch Billing Cron&lt;br&gt;• Due Date Penalty Scanner (Grace Period Expiry)&lt;br&gt;• Lease Contract Expiration Warning Watcher (30 Days)&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="60" y="552" width="370" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- PROCESS NODES                              -->
+        <!-- ========================================== -->
+        <mxCell id="pr_validation" value="&lt;b&gt;1. Verification, Sanitization &amp;amp; Tracking Engine&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• Sanitizes all text inputs; enforces MIME type security on docs&lt;br&gt;• Validates stall availability against concurrent applications&lt;br&gt;• Hashes passwords (Bcrypt) &amp;amp; creates unique tracking code&lt;br&gt;  Algorithm: &lt;i&gt;APP-YYYY-RANDOMHEX&lt;/i&gt;&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="505" y="148" width="450" height="85" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pr_lease" value="&lt;b&gt;2. Lease Contract &amp;amp; Stall State Engine&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• State Transition Machine: &lt;i&gt;Available → Reserved → Occupied&lt;/i&gt;&lt;br&gt;• Generates binding Municipal Lease Agreement (Contract #)&lt;br&gt;• Provisions vendor tenant role in authentication subsystem&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="505" y="248" width="450" height="75" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pr_billing" value="&lt;b&gt;3. Automated Assessment &amp;amp; Penalty Engine&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• Assessment Formula: &lt;b&gt;Bill = Base Rent + (kWh × Rate) + (m³ × Rate)&lt;/b&gt;&lt;br&gt;• Evaluates payment due date compliance against calendar&lt;br&gt;• Statutory Surcharge Algorithm: &lt;b&gt;Penalty = 0.25 × Unpaid Rent&lt;/b&gt;&lt;br&gt;• Compiles Statement of Account (SOA) ledgers&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="505" y="338" width="450" height="95" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pr_pos" value="&lt;b&gt;4. Cashier POS &amp;amp; Multi-Channel Settlement Processor&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• OTC Cashier: Computes Change = Cash Tendered - Bill Total&lt;br&gt;• Online Queue Lightbox: Inspects GCash/Maya reference match&lt;br&gt;• Transaction State Update: &lt;i&gt;Pending → Verified / Paid&lt;/i&gt;&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="505" y="448" width="450" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pr_receipt" value="&lt;b&gt;5. Official Receipting &amp;amp; Remittance Audit Engine&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;font-size: 10.5px; text-align: left; padding: 4px;&quot;&gt;• Allocates sequential Government Official Receipt (O.R.) Number&lt;br&gt;• Generates dual-output payloads: 58mm ESC/POS slip &amp;amp; A4 voucher&lt;br&gt;• Daily Collection Journal rollup; immutable audit logging (IP/Time)&lt;/div&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;align=left;spacingLeft=10;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="505" y="542" width="450" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- OUTPUT (TITLE ONLY)                        -->
+        <!-- ========================================== -->
+        <mxCell id="out_title" value="&lt;b style=&quot;font-size: 16px; line-height: 1.5;&quot;&gt;Basista Public Market Stall Rental and Payment Monitoring System&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="320" width="340" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- BOTTOM BAR: FEEDBACK LOOP                  -->
+        <!-- ========================================== -->
+        <mxCell id="feedback_bar" value="&lt;b style=&quot;font-size: 13px;&quot;&gt;FEEDBACK &amp;amp; SYSTEM EVALUATION&lt;/b&gt;" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;align=center;html=1;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="720" width="1360" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- CONNECTORS                                 -->
+        <!-- ========================================== -->
+        <mxCell id="c_in_pr_1" edge="1" source="col_input" target="col_process" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c_pr_out_1" edge="1" source="col_process" target="col_output" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c_feedback_loop" value="" edge="1" source="col_output" target="feedback_bar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c_storage_feed" value="" edge="1" source="feedback_bar" target="col_input" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,42 @@
+flowchart TD
+    START(["Start"])
+    BROWSE[/"Browse Stall Directory & 2D Market Floor Plan"/]
+    D1{"Is Stall Available?"}
+    FORM[/"Fill Application Form & Upload Requirements (ID, Clearance, DTI)"/]
+    REF["Generate Application Tracking Reference Code (APP-YYYY-XXXXX)"]
+    REVIEW["MEEDO Administrator Reviews Credentials & Clearances"]
+    D2{"Credentials Approved?"}
+    CONTRACT["Execute Lease Contract, Set Stall 'Occupied' & Provision Vendor Portal Account"]
+    BILLING["Generate Monthly Billing & SOA (Base Rent + Water + Electricity)"]
+    D3{"Is Payment Overdue?"}
+    PENALTY["Apply 25% Surcharge & Issue Violation Notice"]
+    D4{"Payment Channel?"}
+    OTC["Collector Records OTC Cash Payment at Municipal Treasury"]
+    ONLINE[/"Upload GCash / Maya Proof & Reference Number"/]
+    D5{"Receipt Proof Valid?"}
+    OR_RECEIPT["Issue Official Receipt (O.R.) (58mm Thermal / A4 Copy) & Mark Paid"]
+    REPORT["Update Vendor Ledger, Daily Collection Journal & Audit Reports"]
+    END_NODE(["End"])
+
+    START --> BROWSE
+    BROWSE --> D1
+    D1 -- "No" --> BROWSE
+    D1 -- "Yes" --> FORM
+    FORM --> REF
+    REF --> REVIEW
+    REVIEW --> D2
+    D2 -- "No (Resubmit)" --> FORM
+    D2 -- "Yes" --> CONTRACT
+    CONTRACT --> BILLING
+    BILLING --> D3
+    D3 -- "Yes" --> PENALTY
+    PENALTY --> D4
+    D3 -- "No" --> D4
+    D4 -- "OTC Cash" --> OTC
+    D4 -- "Online (GCash / Maya)" --> ONLINE
+    OTC --> OR_RECEIPT
+    ONLINE --> D5
+    D5 -- "No" --> ONLINE
+    D5 -- "Yes" --> OR_RECEIPT
+    OR_RECEIPT --> REPORT
+    REPORT --> END_NODE

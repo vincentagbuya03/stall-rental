@@ -1,0 +1,38 @@
+flowchart TD
+    START(["Start"])
+    SELECT[/"Browse 2D Market Map & Select Stall"/]
+    D1{"Is Stall Available?"}
+    UPLOAD[/"Submit Application Form & Upload Requirements (ID, Clearance, DTI)"/]
+    REVIEW["MEEDO Reviews Application & Documentary Requirements"]
+    D2{"Application Approved?"}
+    CONTRACT["Execute Lease Contract, Mark Stall 'Occupied' & Provision Vendor Account"]
+    BILLING["Generate Monthly Billing & SOA (Base Rent + Water + Electricity)"]
+    D3{"Payment Past Due Date?"}
+    PENALTY["Apply 25% Surcharge & Issue Violation Notice"]
+    D4{"Payment Method?"}
+    CASH["Collector Records OTC Cash Payment at Treasury Counter"]
+    ONLINE[/"Upload GCash / Maya Proof & Reference Number"/]
+    D5{"Collector Verifies Proof Valid?"}
+    OR_RECEIPT["Issue Official Receipt (O.R.) & Update Vendor Ledger"]
+    END_NODE(["End"])
+
+    START --> SELECT
+    SELECT --> D1
+    D1 -- "No" --> SELECT
+    D1 -- "Yes" --> UPLOAD
+    UPLOAD --> REVIEW
+    REVIEW --> D2
+    D2 -- "No (Resubmit)" --> UPLOAD
+    D2 -- "Yes" --> CONTRACT
+    CONTRACT --> BILLING
+    BILLING --> D3
+    D3 -- "Yes" --> PENALTY
+    PENALTY --> D4
+    D3 -- "No" --> D4
+    D4 -- "OTC Cash" --> CASH
+    D4 -- "Online (GCash / Maya)" --> ONLINE
+    CASH --> OR_RECEIPT
+    ONLINE --> D5
+    D5 -- "No" --> ONLINE
+    D5 -- "Yes" --> OR_RECEIPT
+    OR_RECEIPT --> END_NODE

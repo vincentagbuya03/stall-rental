@@ -1,0 +1,235 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T14:30:00.000Z" agent="Antigravity AI" version="24.0.0" type="device">
+  <diagram id="basista-flowchart-simple" name="Basista Market System Flowchart">
+    <mxGraphModel dx="1200" dy="1480" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="860" pageHeight="1440" math="0" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="&lt;b style=&quot;font-size:18px;&quot;&gt;System Flowchart&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;Basista Public Market Stall Rental &amp;amp; Payment Monitoring System&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];strokeColor=none;fillColor=none;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="130" y="18" width="600" height="48" as="geometry"/>
+        </mxCell>
+
+        <!-- 1. Start (Terminator) -->
+        <mxCell id="node_start" value="&lt;b&gt;Start&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=12;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="350" y="85" width="160" height="42" as="geometry"/>
+        </mxCell>
+
+        <!-- 2. Browse & Select Stall (Input/Output) -->
+        <mxCell id="step_select" value="Browse 2D Market Map&lt;br&gt;&amp;amp; Select Stall" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=18;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="300" y="158" width="260" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- 3. Decision: Is Stall Available? -->
+        <mxCell id="d1_vacant" value="Is Stall&lt;br&gt;Available?" style="rhombus;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="350" y="242" width="160" height="76" as="geometry"/>
+        </mxCell>
+
+        <!-- 4. Submit Application & Upload Requirements (Input/Output) -->
+        <mxCell id="step_upload" value="Submit Application Form &amp;amp;&lt;br&gt;Upload Requirements (ID, Clearance, DTI)" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=18;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="285" y="352" width="290" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- 5. MEEDO Reviews Application (Process) -->
+        <mxCell id="step_review" value="MEEDO Reviews Application&lt;br&gt;&amp;amp; Documentary Requirements" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="305" y="442" width="250" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 6. Decision: Application Approved? -->
+        <mxCell id="d2_approved" value="Application&lt;br&gt;Approved?" style="rhombus;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="350" y="526" width="160" height="76" as="geometry"/>
+        </mxCell>
+
+        <!-- 7. Execute Lease & Provision Account (Process) -->
+        <mxCell id="step_contract" value="Execute Lease Contract, Mark Stall&lt;br&gt;'Occupied' &amp;amp; Provision Vendor Account" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="295" y="636" width="270" height="54" as="geometry"/>
+        </mxCell>
+
+        <!-- 8. Generate Monthly Billing & SOA (Process) -->
+        <mxCell id="step_billing" value="Generate Monthly Billing &amp;amp; SOA&lt;br&gt;(Base Rent + Water + Electricity)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="295" y="724" width="270" height="54" as="geometry"/>
+        </mxCell>
+
+        <!-- 9. Decision: Payment Past Due Date? -->
+        <mxCell id="d3_overdue" value="Payment Past&lt;br&gt;Due Date?" style="rhombus;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="350" y="812" width="160" height="76" as="geometry"/>
+        </mxCell>
+
+        <!-- 9b. Apply Penalty (Process) -->
+        <mxCell id="step_penalty" value="Apply 25% Surcharge &amp;amp;&lt;br&gt;Issue Violation Notice" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="580" y="825" width="205" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 10. Decision: Payment Method? -->
+        <mxCell id="d4_method" value="Payment&lt;br&gt;Method?" style="rhombus;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="350" y="932" width="160" height="76" as="geometry"/>
+        </mxCell>
+
+        <!-- 10a. OTC Cash Payment (Process) -->
+        <mxCell id="step_cash" value="Collector Records OTC Cash&lt;br&gt;Payment at Treasury Counter" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="85" y="1038" width="220" height="54" as="geometry"/>
+        </mxCell>
+
+        <!-- 10b. Upload Online Payment Proof (Input/Output) -->
+        <mxCell id="step_online" value="Upload GCash / Maya Proof&lt;br&gt;&amp;amp; Reference Number" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=18;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="520" y="1038" width="240" height="54" as="geometry"/>
+        </mxCell>
+
+        <!-- 11. Decision: Online Payment Valid? -->
+        <mxCell id="d5_valid" value="Collector Verifies&lt;br&gt;Proof Valid?" style="rhombus;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1125" width="160" height="76" as="geometry"/>
+        </mxCell>
+
+        <!-- 12. Issue Official Receipt (Document) -->
+        <mxCell id="step_or" value="Issue Official Receipt (O.R.)&lt;br&gt;&amp;amp; Update Vendor Ledger" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=0.22;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="305" y="1252" width="250" height="62" as="geometry"/>
+        </mxCell>
+
+        <!-- 13. End (Terminator) -->
+        <mxCell id="node_end" value="&lt;b&gt;End&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;fontFamily=Georgia;fontSize=12;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="350" y="1352" width="160" height="42" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- CONNECTORS                                            -->
+        <!-- ===================================================== -->
+        <mxCell id="c1" value="" edge="1" source="node_start" target="step_select" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c2" value="" edge="1" source="step_select" target="d1_vacant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Stall Available? -> No (loop back to Select Stall) -->
+        <mxCell id="c_d1_no" value="No" edge="1" source="d1_vacant" target="step_select" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry x="-0.55" y="-12" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="280"/>
+              <mxPoint x="220" y="184"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Stall Available? -> Yes -->
+        <mxCell id="c_d1_yes" value="Yes" edge="1" source="d1_vacant" target="step_upload" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;" parent="1">
+          <mxGeometry x="-0.1" y="14" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="c3" value="" edge="1" source="step_upload" target="step_review" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c4" value="" edge="1" source="step_review" target="d2_approved" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Application Approved? -> No (loop back to Submit Application) -->
+        <mxCell id="c_d2_no" value="No (Resubmit)" edge="1" source="d2_approved" target="step_upload" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry x="-0.1" y="-14" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="564"/>
+              <mxPoint x="200" y="380"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Application Approved? -> Yes -->
+        <mxCell id="c_d2_yes" value="Yes" edge="1" source="d2_approved" target="step_contract" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;" parent="1">
+          <mxGeometry x="-0.1" y="14" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="c5" value="" edge="1" source="step_contract" target="step_billing" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c6" value="" edge="1" source="step_billing" target="d3_overdue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Past Due Date? -> Yes -> Penalty -->
+        <mxCell id="c_d3_yes" value="Yes" edge="1" source="d3_overdue" target="step_penalty" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;" parent="1">
+          <mxGeometry y="12" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Past Due Date? -> No -> Payment Method -->
+        <mxCell id="c_d3_no" value="No" edge="1" source="d3_overdue" target="d4_method" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;" parent="1">
+          <mxGeometry x="-0.2" y="14" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Penalty -> merges into Payment Method -->
+        <mxCell id="c_pen_merge" value="" edge="1" source="step_penalty" target="d4_method" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="683" y="910"/>
+              <mxPoint x="430" y="910"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Payment Method? -> OTC Cash -->
+        <mxCell id="c_d4_cash" value="OTC Cash" edge="1" source="d4_method" target="step_cash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry x="-0.3" y="-12" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="195" y="970"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Payment Method? -> Online -->
+        <mxCell id="c_d4_online" value="Online (GCash / Maya)" edge="1" source="d4_method" target="step_online" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry x="-0.2" y="12" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="970"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Online -> Verification Decision -->
+        <mxCell id="c_online_ver" value="" edge="1" source="step_online" target="d5_valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Verification -> No (loop back to Upload Online Proof) -->
+        <mxCell id="c_d5_no" value="No" edge="1" source="d5_valid" target="step_online" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry x="-0.45" y="12" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="795" y="1163"/>
+              <mxPoint x="795" y="1065"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Verification -> Yes -> Issue O.R. -->
+        <mxCell id="c_d5_yes" value="Yes" edge="1" source="d5_valid" target="step_or" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry x="-0.4" y="14" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="1283"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- OTC Cash -> Issue O.R. directly -->
+        <mxCell id="c_cash_or" value="" edge="1" source="step_cash" target="step_or" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="195" y="1283"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Issue O.R. -> End -->
+        <mxCell id="c_or_end" value="" edge="1" source="step_or" target="node_end" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.5;exitY=0.88;exitDx=0;exitDy=0;" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

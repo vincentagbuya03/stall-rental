@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\MarketSection;
-use App\Models\Stall;
-use App\Models\RentalApplication;
-use App\Models\LeaseContract;
-use App\Models\Billing;
-use App\Models\Payment;
-use App\Models\Notice;
-use App\Models\MaintenanceRequest;
-use App\Models\User;
 use App\Models\ActivityLog;
-use Illuminate\Http\Request;
+use App\Models\Billing;
+use App\Models\LeaseContract;
+use App\Models\MaintenanceRequest;
+use App\Models\MarketSection;
+use App\Models\Notice;
+use App\Models\Payment;
+use App\Models\RentalApplication;
+use App\Models\Stall;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class AdminController extends Controller
 {
@@ -56,7 +58,7 @@ class AdminController extends Controller
 
         $allStalls = Stall::with('section')->get();
 
-        return view('admin.dashboard', compact(
+        return Inertia::render('Admin/Dashboard', compact(
             'totalStalls', 'occupiedStalls', 'availableStalls', 'underMaintenanceStalls',
             'occupancyRate', 'totalCollectedThisMonth', 'totalReceivables', 'overdueCount',
             'pendingApplicationsCount', 'activeContractsCount', 'sections', 'recentPayments',
@@ -73,24 +75,35 @@ class AdminController extends Controller
 
         $query = Stall::with(['section', 'currentVendor']);
 
-        if ($sectionId) $query->where('market_section_id', $sectionId);
-        if ($status) $query->where('status', $status);
+        if ($sectionId) {
+            $query->where('market_section_id', $sectionId);
+        }
+        if ($status) {
+            $query->where('status', $status);
+        }
         if ($search) {
             $query->where('stall_number', 'like', "%{$search}%")
-                  ->orWhere('location_notes', 'like', "%{$search}%");
+                ->orWhere('location_notes', 'like', "%{$search}%");
         }
 
         $stalls = $query->paginate(15)->withQueryString();
+        $mapStalls = Stall::with(['section', 'currentVendor'])
+            ->orderBy('market_section_id')
+            ->orderBy('grid_x')
+            ->orderBy('grid_y')
+            ->orderBy('stall_number')
+            ->get();
         $sections = MarketSection::all();
 
-        return view('admin.stalls.index', compact('stalls', 'sections', 'sectionId', 'status', 'search'));
+        return Inertia::render('Admin/Stalls/Index', compact('stalls', 'mapStalls', 'sections', 'sectionId', 'status', 'search'));
     }
 
     public function createStall()
     {
         $sections = MarketSection::all();
         $vendors = User::where('role', 'vendor')->get();
-        return view('admin.stalls.create', compact('sections', 'vendors'));
+
+        return Inertia::render('Admin/Stalls/Form', compact('sections', 'vendors'));
     }
 
     public function storeStall(Request $request)
@@ -118,7 +131,8 @@ class AdminController extends Controller
         $stall = Stall::findOrFail($id);
         $sections = MarketSection::all();
         $vendors = User::where('role', 'vendor')->get();
-        return view('admin.stalls.edit', compact('stall', 'sections', 'vendors'));
+
+        return Inertia::render('Admin/Stalls/Form', compact('stall', 'sections', 'vendors'));
     }
 
     public function updateStall(Request $request, $id)
@@ -143,6 +157,28 @@ class AdminController extends Controller
         return redirect()->route('admin.stalls.index')->with('success', "Stall {$stall->stall_number} updated successfully.");
     }
 
+    public function updateStallLayout(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'positions' => 'required|array|min:1',
+            'positions.*.id' => 'required|integer|exists:stalls,id',
+            'positions.*.map_x' => 'nullable|integer|min:0|max:1200',
+            'positions.*.map_y' => 'nullable|integer|min:0|max:800',
+        ]);
+
+        foreach ($validated['positions'] as $pos) {
+            Stall::whereKey($pos['id'])->update([
+                'map_x' => $pos['map_x'],
+                'map_y' => $pos['map_y'],
+            ]);
+        }
+
+        $count = count($validated['positions']);
+        ActivityLog::log('STALL_LAYOUT_UPDATED', "Updated 2D floor plan positions for {$count} stall(s).");
+
+        return back()->with('success', "2D floor plan layout saved for {$count} stall(s).");
+    }
+
     public function deleteStall($id)
     {
         $stall = Stall::findOrFail($id);
@@ -161,7 +197,8 @@ class AdminController extends Controller
     public function sections()
     {
         $sections = MarketSection::withCount('stalls')->get();
-        return view('admin.sections.index', compact('sections'));
+
+        return Inertia::render('Admin/Sections/Index', compact('sections'));
     }
 
     public function storeSection(Request $request)
@@ -194,14 +231,23 @@ class AdminController extends Controller
         }
 
         $applications = $query->latest()->paginate(15)->withQueryString();
-        return view('admin.applications.index', compact('applications', 'status'));
+        $counts = [
+            'all' => RentalApplication::count(),
+            'pending' => RentalApplication::where('status', 'pending')->count(),
+            'under_review' => RentalApplication::where('status', 'under_review')->count(),
+            'approved' => RentalApplication::where('status', 'approved')->count(),
+            'rejected' => RentalApplication::where('status', 'rejected')->count(),
+        ];
+
+        return Inertia::render('Admin/Applications/Index', compact('applications', 'status', 'counts'));
     }
 
     public function showApplication($id)
     {
         $application = RentalApplication::with(['preferredSection', 'preferredStall', 'user', 'reviewer'])->findOrFail($id);
-        $availableStalls = Stall::where('status', 'available')->get();
-        return view('admin.applications.show', compact('application', 'availableStalls'));
+        $availableStalls = Stall::with('section')->where('status', 'available')->get();
+
+        return Inertia::render('Admin/Applications/Show', compact('application', 'availableStalls'));
     }
 
     public function reviewApplication(Request $request, $id)
@@ -230,10 +276,10 @@ class AdminController extends Controller
 
             // Find or create user
             $user = $application->user;
-            if (!$user) {
+            if (! $user) {
                 $user = User::where('email', $application->email)->first();
             }
-            if (!$user) {
+            if (! $user) {
                 $tempPassword = Str::random(8);
                 $user = User::create([
                     'name' => $application->applicant_name,
@@ -256,7 +302,7 @@ class AdminController extends Controller
             ]);
 
             // Create Lease Contract
-            $contractNumber = 'LC-BAS-' . date('Y') . '-' . str_pad(LeaseContract::count() + 1, 3, '0', STR_PAD_LEFT);
+            $contractNumber = 'LC-BAS-'.date('Y').'-'.str_pad(LeaseContract::count() + 1, 3, '0', STR_PAD_LEFT);
             $contract = LeaseContract::create([
                 'contract_number' => $contractNumber,
                 'vendor_id' => $user->id,
@@ -273,7 +319,7 @@ class AdminController extends Controller
             ]);
 
             // Create Initial Billing
-            $billNumber = 'BILL-' . date('Ym') . '-' . str_pad(Billing::count() + 1, 3, '0', STR_PAD_LEFT);
+            $billNumber = 'BILL-'.date('Ym').'-'.str_pad(Billing::count() + 1, 3, '0', STR_PAD_LEFT);
             Billing::create([
                 'bill_number' => $billNumber,
                 'lease_contract_id' => $contract->id,
@@ -293,11 +339,13 @@ class AdminController extends Controller
             ]);
 
             ActivityLog::log('APPLICATION_APPROVED', "Application {$application->reference_no} approved. Contract {$contractNumber} generated for Stall {$stall->stall_number}.");
+
             return redirect()->route('admin.contracts.show', $contract->id)
                 ->with('success', "Application approved! Lease Contract {$contractNumber} generated and Stall {$stall->stall_number} assigned.");
         }
 
         ActivityLog::log('APPLICATION_REVIEWED', "Application {$application->reference_no} marked as {$status}.");
+
         return redirect()->route('admin.applications.index')->with('info', "Application {$application->reference_no} updated to {$status}.");
     }
 
@@ -307,16 +355,26 @@ class AdminController extends Controller
         $status = $request->query('status');
         $query = LeaseContract::with(['vendor', 'stall.section']);
 
-        if ($status) $query->where('status', $status);
-        $contracts = $query->latest()->paginate(15)->withQueryString();
+        if ($status) {
+            $query->where('status', $status);
+        }
 
-        return view('admin.contracts.index', compact('contracts', 'status'));
+        $contracts = $query->latest()->paginate(15)->withQueryString();
+        $counts = [
+            'all' => LeaseContract::count(),
+            'active' => LeaseContract::where('status', 'active')->count(),
+            'terminated' => LeaseContract::where('status', 'terminated')->count(),
+            'monthly_revenue' => (float) LeaseContract::where('status', 'active')->sum('monthly_rental'),
+        ];
+
+        return Inertia::render('Admin/Contracts/Index', compact('contracts', 'status', 'counts'));
     }
 
     public function showContract($id)
     {
         $contract = LeaseContract::with(['vendor', 'stall.section', 'application', 'billings'])->findOrFail($id);
-        return view('admin.contracts.show', compact('contract'));
+
+        return Inertia::render('Admin/Contracts/Show', compact('contract'));
     }
 
     public function terminateContract(Request $request, $id)
@@ -324,7 +382,7 @@ class AdminController extends Controller
         $contract = LeaseContract::findOrFail($id);
         $contract->update([
             'status' => 'terminated',
-            'notes' => ($contract->notes ? $contract->notes . ' | ' : '') . 'Terminated on ' . now()->format('Y-m-d') . ': ' . $request->input('reason', 'Administrative termination'),
+            'notes' => ($contract->notes ? $contract->notes.' | ' : '').'Terminated on '.now()->format('Y-m-d').': '.$request->input('reason', 'Administrative termination'),
         ]);
 
         // Release stall
@@ -348,19 +406,30 @@ class AdminController extends Controller
         $month = $request->query('month');
         $query = Billing::with(['vendor', 'stall.section', 'payments']);
 
-        if ($status) $query->where('status', $status);
-        if ($month) $query->where('billing_month', $month);
+        if ($status) {
+            $query->where('status', $status);
+        }
+        if ($month) {
+            $query->where('billing_month', $month);
+        }
 
         $billings = $query->latest('due_date')->paginate(15)->withQueryString();
         $billingMonths = Billing::select('billing_month')->distinct()->pluck('billing_month');
+        $summary = [
+            'total_count' => Billing::count(),
+            'unpaid_count' => Billing::whereIn('status', ['unpaid', 'partially_paid'])->count(),
+            'overdue_count' => Billing::where('status', 'overdue')->count(),
+            'outstanding_balance' => (float) Billing::sum('balance'),
+        ];
 
-        return view('admin.billings.index', compact('billings', 'status', 'month', 'billingMonths'));
+        return Inertia::render('Admin/Billings/Index', compact('billings', 'status', 'month', 'billingMonths', 'summary'));
     }
 
     public function showBilling($id)
     {
         $billing = Billing::with(['vendor', 'stall.section', 'contract', 'payments.collector'])->findOrFail($id);
-        return view('admin.billings.show', compact('billing'));
+
+        return Inertia::render('Admin/Billings/Show', compact('billing'));
     }
 
     public function generateMonthlyBillings(Request $request)
@@ -377,8 +446,8 @@ class AdminController extends Controller
                 ->where('billing_month', $targetMonth)
                 ->exists();
 
-            if (!$exists) {
-                $billNo = 'BILL-' . date('Ym') . '-' . str_pad(Billing::count() + 1 + $createdCount, 3, '0', STR_PAD_LEFT);
+            if (! $exists) {
+                $billNo = 'BILL-'.date('Ym').'-'.str_pad(Billing::count() + 1 + $createdCount, 3, '0', STR_PAD_LEFT);
                 $rental = $contract->monthly_rental;
                 $maint = 100.00;
                 $total = $rental + $maint;
@@ -436,7 +505,8 @@ class AdminController extends Controller
         $notices = Notice::with(['vendor', 'stall', 'issuer'])->latest()->paginate(15);
         $vendors = User::where('role', 'vendor')->get();
         $stalls = Stall::where('status', 'occupied')->get();
-        return view('admin.notices.index', compact('notices', 'vendors', 'stalls'));
+
+        return Inertia::render('Admin/Notices/Index', compact('notices', 'vendors', 'stalls'));
     }
 
     public function storeNotice(Request $request)
@@ -450,7 +520,7 @@ class AdminController extends Controller
             'deadline_date' => 'nullable|date',
         ]);
 
-        $noticeNo = 'NOT-' . date('Y') . '-' . str_pad(Notice::count() + 1, 3, '0', STR_PAD_LEFT);
+        $noticeNo = 'NOT-'.date('Y').'-'.str_pad(Notice::count() + 1, 3, '0', STR_PAD_LEFT);
 
         $notice = Notice::create([
             'notice_number' => $noticeNo,
@@ -472,14 +542,16 @@ class AdminController extends Controller
     public function printNotice($id)
     {
         $notice = Notice::with(['vendor', 'stall.section', 'issuer'])->findOrFail($id);
-        return view('admin.notices.print', compact('notice'));
+
+        return Inertia::render('Admin/Notices/Print', compact('notice'));
     }
 
     // Maintenance
     public function maintenance()
     {
         $requests = MaintenanceRequest::with(['vendor', 'stall.section'])->latest()->paginate(15);
-        return view('admin.maintenance.index', compact('requests'));
+
+        return Inertia::render('Admin/Maintenance/Index', compact('requests'));
     }
 
     public function updateMaintenanceStatus(Request $request, $id)
@@ -493,7 +565,7 @@ class AdminController extends Controller
 
         ActivityLog::log('MAINTENANCE_UPDATED', "Maintenance Request {$req->request_code} set to {$req->status}.");
 
-        return back()->with('success', "Maintenance request updated.");
+        return back()->with('success', 'Maintenance request updated.');
     }
 
     // Reports
@@ -520,6 +592,7 @@ class AdminController extends Controller
         }])->get()->map(function ($sec) {
             $billed = $sec->stalls->flatMap->billings->sum('total_amount');
             $paid = $sec->stalls->flatMap->billings->sum('paid_amount');
+
             return [
                 'name' => $sec->name,
                 'code' => $sec->code,
@@ -545,7 +618,7 @@ class AdminController extends Controller
             return $this->exportCollectionsCsv($allPayments, $month);
         }
 
-        return view('admin.reports.index', compact(
+        return Inertia::render('Admin/Reports/Index', compact(
             'month', 'totalCollections', 'paymentsByMethod', 'sectionsRevenue', 'delinquentVendors', 'allPayments'
         ));
     }
@@ -554,11 +627,11 @@ class AdminController extends Controller
     {
         $filename = "Basista_Market_Collections_{$month}.csv";
         $headers = [
-            "Content-type" => "text/csv",
-            "Content-Disposition" => "attachment; filename=$filename",
-            "Pragma" => "no-cache",
-            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-            "Expires" => "0"
+            'Content-type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=$filename",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
         ];
 
         $columns = ['Receipt # / Ref', 'Payment Date', 'Vendor Name', 'Stall Number', 'Amount Paid', 'Method', 'Collector'];

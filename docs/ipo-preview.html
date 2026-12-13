@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basista Market Stall System - Simple IPO Model</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --border: #000000;
+      --text: #111827;
+      --muted: #4b5563;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 32px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    header {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-info h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .header-info p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .btn {
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover {
+      background: #374151;
+    }
+
+    /* Simple Academic 3-Box Architecture */
+    .ipo-wrapper {
+      width: 100%;
+      max-width: 1100px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      border-radius: 10px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .ipo-boxes {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .ipo-box {
+      border: 2px solid #000000;
+      background: #ffffff;
+      width: 30%;
+      min-height: 520px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ipo-box-header {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 8px;
+    }
+    .box-subhead {
+      text-align: center;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .box-body {
+      font-size: 0.8125rem;
+      color: #1f2937;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box-body ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .box-body li {
+      margin-bottom: 4px;
+    }
+
+    /* Arrows */
+    .arrow-right {
+      width: 40px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .arrow-right svg {
+      width: 36px;
+      height: 36px;
+      fill: #4b5563;
+    }
+
+    /* Feedback Loop */
+    .feedback-container {
+      width: 100%;
+      position: relative;
+      height: 70px;
+      margin-top: 10px;
+    }
+    .feedback-path {
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 50px;
+      border-bottom: 2px solid #000000;
+      border-right: 2px solid #000000;
+      border-left: 2px solid #000000;
+    }
+    .feedback-arrow-input {
+      position: absolute;
+      top: -12px;
+      left: calc(15% - 7px);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 14px solid #000000;
+    }
+    .feedback-arrow-process {
+      position: absolute;
+      top: -12px;
+      left: calc(50% - 7px);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 14px solid #000000;
+    }
+    .feedback-stem-process {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      height: 50px;
+      border-left: 2px solid #000000;
+    }
+    .feedback-label {
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: #ffffff;
+      width: fit-content;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    @media (max-width: 900px) {
+      .ipo-boxes {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .ipo-box {
+        width: 100%;
+        min-height: auto;
+      }
+      .arrow-right {
+        transform: rotate(90deg);
+      }
+      .feedback-container {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-info">
+      <h1>Basista Public Market Stall Rental &amp; Payment Monitoring System</h1>
+      <p>Academic &bull; Input-Process-Output (IPO) Conceptual Model</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <a href="/basista-market-stall-ipo-simple.drawio" download="basista-market-stall-ipo-simple.drawio" class="btn">
+        &DownArrowBar; Download Simple IPO .drawio
+      </a>
+      <a href="/basista-market-stall-flowchart-simple.drawio" download="basista-market-stall-flowchart-simple.drawio" class="btn" style="background: #059669;">
+        &DownArrowBar; Download Simple Flowchart .drawio
+      </a>
+    </div>
+  </header>
+
+  <!-- 3-Box IPO Board matching user image -->
+  <main class="ipo-wrapper">
+    <div class="ipo-boxes">
+
+      <!-- 1. INPUT -->
+      <section class="ipo-box">
+        <div class="ipo-box-header">INPUT</div>
+        <div class="box-subhead">Existing Process of Market Stall Rental &amp; Payment Monitoring</div>
+        <div class="box-subhead" style="margin-top: 4px;">Stakeholders' Information</div>
+        <div class="box-body">
+          <ul>
+            <li><strong>Public Applicant Data:</strong> Personal credentials, government ID, 2x2 photo, barangay clearance, and DTI certificate.</li>
+            <li><strong>Stall &amp; Section Data:</strong> Stall numbers, section type (wet/dry/grocery), dimensions, and rental rates.</li>
+            <li><strong>Billing Data:</strong> Monthly base rent, electricity kWh consumption, and water cubic meter readings.</li>
+            <li><strong>Payment Data:</strong> Over-the-counter cash tendered, e-wallet (GCash/Maya) reference numbers, and digital proof receipts.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Arrow -->
+      <div class="arrow-right">
+        <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-7.85-1.42 1.42 5.43 5.43H5v2z"/></svg>
+      </div>
+
+      <!-- 2. PROCESS -->
+      <section class="ipo-box" style="width: 34%;">
+        <div class="ipo-box-header">PROCESS</div>
+        <div class="box-subhead">Development of the Basista Public Market Stall Rental and Payment Monitoring System</div>
+        <div class="box-body">
+          <ul>
+            <li><strong>System Architecture &amp; UI/UX:</strong> Design responsive interface using React, Inertia.js, and Google Modern Web Guidance.</li>
+            <li><strong>Public Portal &amp; 2D Floor Plan:</strong> Interactive stall map, vacancy tracking, and digital application wizard with tracking code.</li>
+            <li><strong>MEEDO Administration:</strong> Automated application review, lease contract drafting, and vendor account provisioning.</li>
+            <li><strong>Billing &amp; Penalty Engine:</strong> Monthly assessment computation for rent, utilities, and statutory 25% delinquency surcharge.</li>
+            <li><strong>Cashier POS &amp; Verification:</strong> OTC cash recording, GCash/Maya lightbox verification, and sequential Official Receipt (O.R.) generation.</li>
+            <li><strong>Evaluation &amp; Testing:</strong> Unit, feature, and user acceptance testing (UAT).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Arrow -->
+      <div class="arrow-right">
+        <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-7.85-1.42 1.42 5.43 5.43H5v2z"/></svg>
+      </div>
+
+      <!-- 3. OUTPUT -->
+      <section class="ipo-box">
+        <div class="ipo-box-header">OUTPUT</div>
+        <div class="box-subhead">Developed Basista Public Market Stall Rental and Payment Monitoring System</div>
+        <div class="box-body">
+          <ul>
+            <li><strong>Functional Web System:</strong> Accessible portals for Public Citizens, MEEDO Admin, Vendors, and Treasury Collectors.</li>
+            <li><strong>Interactive 2D Floor Plan:</strong> Real-time visual stall directory with color-coded occupancy statuses.</li>
+            <li><strong>Financial Vouchers &amp; Receipts:</strong> Monthly Statements of Account (SOA), 58mm thermal receipts, and formal A4 Official Receipts (BLGF Form 51).</li>
+            <li><strong>Administrative Reports:</strong> Daily Collection &amp; Remittance Journals, Delinquency Aging, and COA Audit Logs.</li>
+            <li><strong>Evaluated System Performance:</strong> ISO 25010 compliance and positive user satisfaction ratings.</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Feedback Loop -->
+    <div class="feedback-container">
+      <div class="feedback-path"></div>
+      <div class="feedback-stem-process"></div>
+      <div class="feedback-arrow-input"></div>
+      <div class="feedback-arrow-process"></div>
+      <div class="feedback-label">FEEDBACK &amp; SYSTEM EVALUATION</div>
+    </div>
+  </main>
+
+</body>
+</html>

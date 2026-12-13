@@ -1,0 +1,228 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T08:55:00.000Z" agent="Antigravity AI" version="24.0.0" type="device">
+  <diagram id="basista-existing-bpmn" name="Existing Process BPMN">
+    <mxGraphModel dx="1480" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1420" pageHeight="700" math="0" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ===================================================== -->
+        <!-- TITLE                                                 -->
+        <!-- ===================================================== -->
+        <mxCell id="bpmn_title" value="&lt;span style=&quot;font-size:21px;color:#000000;&quot;&gt;Existing Manual Stall Rental &amp;amp; Payment Process&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px;color:#000000;&quot;&gt;(BPMN Diagram)&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="310" y="18" width="800" height="58" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- BPMN POOL & 3 HORIZONTAL SWIMLANES                    -->
+        <!-- ===================================================== -->
+        <!-- Outer Pool Frame -->
+        <mxCell id="pool_outer" value="" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="1340" height="540" as="geometry"/>
+        </mxCell>
+
+        <!-- Vertical Pool Header (Rotated -90) -->
+        <mxCell id="pool_header" value="Existing Basista Public Market Stall Rental &amp;amp; Payment Process" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;horizontal=0;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#000000;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="40" height="540" as="geometry"/>
+        </mxCell>
+
+        <!-- Lane 1: Applicant / Stall Vendor (y=90..270, h=180) -->
+        <mxCell id="lane1_hdr" value="Applicant /&lt;br&gt;Stall Vendor" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;horizontal=0;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11.5;fontColor=#000000;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="90" width="44" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane1_body" value="" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="124" y="90" width="1256" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- Lane 2: Market Administrator (MEEDO) (y=270..450, h=180) -->
+        <mxCell id="lane2_hdr" value="Market Administrator&lt;br&gt;(MEEDO)" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;horizontal=0;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11.5;fontColor=#000000;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="270" width="44" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane2_body" value="" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="124" y="270" width="1256" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- Lane 3: Market Collector / Treasury (y=450..630, h=180) -->
+        <mxCell id="lane3_hdr" value="Market Collector /&lt;br&gt;Treasury" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;horizontal=0;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11.5;fontColor=#000000;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="450" width="44" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane3_body" value="" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="124" y="450" width="1256" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- LANE 1 ELEMENTS: APPLICANT / STALL VENDOR             -->
+        <!-- ===================================================== -->
+        <mxCell id="evt_start" value="Start" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=#000000;strokeWidth=1.6;verticalLabelPosition=bottom;verticalAlign=top;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="150" y="160" width="36" height="36" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t1_inquire" value="Visit MEEDO Office &amp;amp;&lt;br&gt;Inquire Stall Availability" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="225" y="142" width="135" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t1_submit" value="Fill Out Paper Form &amp;amp;&lt;br&gt;Submit Hardcopy Permits" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="415" y="142" width="140" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t1_pay" value="Walk-in &amp;amp; Pay Monthly&lt;br&gt;Stall Rental in Cash" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="965" y="142" width="140" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t1_receipt" value="Receive Handwritten&lt;br&gt;Official Receipt (O.R.)" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="142" width="135" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="evt_end_ok" value="End" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=#000000;strokeWidth=3.5;verticalLabelPosition=bottom;verticalAlign=top;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="160" width="36" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- LANE 2 ELEMENTS: MARKET ADMINISTRATOR (MEEDO)         -->
+        <!-- ===================================================== -->
+        <mxCell id="t2_check_book" value="Check Paper Logbook &amp;amp;&lt;br&gt;Issue Printed Form" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="225" y="324" width="135" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t2_verify" value="Manually Verify Permits&amp;amp;&lt;br&gt;Stall Availability" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="415" y="324" width="140" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="gw_approved" value="Complete &amp;amp;&lt;br&gt;Stall Free?" style="rhombus;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="605" y="315" width="96" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t2_reject" value="Return Incomplete Form&lt;br&gt;&amp;amp; Notify Applicant" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="750" y="280" width="145" height="62" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="evt_end_rej" value="End" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=#000000;strokeWidth=3.5;verticalLabelPosition=bottom;verticalAlign=top;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="920" y="293" width="34" height="34" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t2_lease" value="Prepare Paper Lease&amp;amp;&lt;br&gt;Update Master Logbook" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="750" y="372" width="145" height="66" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- LANE 3 ELEMENTS: MARKET COLLECTOR / TREASURY          -->
+        <!-- ===================================================== -->
+        <mxCell id="t3_bill" value="Manually Compute Rent&lt;br&gt;&amp;amp; Write Paper Bill" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="750" y="505" width="145" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t3_collect" value="Receive Cash, Write O.R.&lt;br&gt;&amp;amp; Record in Cash Ledger" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="965" y="505" width="140" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t3_tally" value="Manually Tally Daily&lt;br&gt;Collections &amp;amp; File Slips" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="505" width="135" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- SEQUENCE & MESSAGE FLOW ARROWS                        -->
+        <!-- ===================================================== -->
+
+        <!-- Start -> Visit MEEDO -->
+        <mxCell id="f1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" edge="1" parent="1" source="evt_start" target="t1_inquire">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Visit MEEDO (L1) -> Check Logbook (L2) (dashed handoff) -->
+        <mxCell id="f2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 4;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;" edge="1" parent="1" source="t1_inquire" target="t2_check_book">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Check Logbook (L2) -> Fill Paper Form (L1) (dashed handoff) -->
+        <mxCell id="f3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 4;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_check_book" target="t1_submit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="388" y="360"/>
+              <mxPoint x="388" y="178"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Fill Paper Form (L1) -> Manually Verify (L2) (dashed handoff) -->
+        <mxCell id="f4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 4;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;" edge="1" parent="1" source="t1_submit" target="t2_verify">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Manually Verify -> Decision Gateway (solid) -->
+        <mxCell id="f5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" edge="1" parent="1" source="t2_verify" target="gw_approved">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Decision Gateway -> No -> Return Form -->
+        <mxCell id="f6_no" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gw_approved" target="t2_reject">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="653" y="311"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Return Form -> End (Rejected) -->
+        <mxCell id="f6_end" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" edge="1" parent="1" source="t2_reject" target="evt_end_rej">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Decision Gateway -> Yes -> Prepare Lease -->
+        <mxCell id="f7_yes" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gw_approved" target="t2_lease">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="653" y="405"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Prepare Lease (L2) -> Compute Rent & Write Paper Bill (L3) (dashed handoff) -->
+        <mxCell id="f8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 4;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;" edge="1" parent="1" source="t2_lease" target="t3_bill">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Write Paper Bill (L3) -> Walk-in & Pay Cash (L1) (dashed handoff) -->
+        <mxCell id="f9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 4;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_bill" target="t1_pay">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="935" y="541"/>
+              <mxPoint x="935" y="178"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Walk-in & Pay Cash (L1) -> Receive Cash & Write O.R. (L3) (dashed handoff) -->
+        <mxCell id="f10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 4;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;" edge="1" parent="1" source="t1_pay" target="t3_collect">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Receive Cash (L3) -> Manually Tally Daily Collections (L3) (solid) -->
+        <mxCell id="f11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" edge="1" parent="1" source="t3_collect" target="t3_tally">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Receive Cash (L3) -> Receive Handwritten O.R. (L1) (dashed handoff) -->
+        <mxCell id="f12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 4;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_collect" target="t1_receipt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1128" y="523"/>
+              <mxPoint x="1128" y="178"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Receive O.R. -> End (Completed) -->
+        <mxCell id="f13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" edge="1" parent="1" source="t1_receipt" target="evt_end_ok">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- CAPTION                                               -->
+        <!-- ===================================================== -->
+        <mxCell id="caption_bpmn" value="&lt;i&gt;Existing Process Model Using BPMN-Style Lanes — Basista Public Market Stall Rental &amp;amp; Payment Process&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="310" y="652" width="800" height="30" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

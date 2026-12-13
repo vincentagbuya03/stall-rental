@@ -1,0 +1,430 @@
+  <mxfile host="app.diagrams.net" modified="2026-12-04T06:52:00.000Z" agent="Antigravity AI" version="24.0.0" type="device">
+  <diagram id="basista-dfd-level1" name="DFD Level 1">
+    <mxGraphModel dx="1620" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="940" math="0" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ===================================================== -->
+        <!-- TITLE                                                 -->
+        <!-- ===================================================== -->
+        <mxCell id="dfd1_title" value="&lt;b style=&quot;font-size:20px;&quot;&gt;Level 1 Data Flow Diagram (DFD)&lt;/b&gt;&lt;br&gt;&lt;b style=&quot;font-size:15px;&quot;&gt;Basista Public Market Stall Rental &amp;amp; Payment Monitoring System&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Georgia;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="330" y="18" width="900" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- LEFT COLUMN: EXTERNAL ENTITIES                        -->
+        <!-- ===================================================== -->
+        <mxCell id="e_applicant" value="&lt;b&gt;Public Applicant&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontFamily=Georgia;fontSize=11.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="50" y="115" width="170" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_admin" value="&lt;b&gt;Market Administrator&lt;br&gt;(MEEDO)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontFamily=Georgia;fontSize=11.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="50" y="275" width="170" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_collector" value="&lt;b&gt;Market Collector&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontFamily=Georgia;fontSize=11.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="50" y="440" width="170" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_vendor" value="&lt;b&gt;Stall Vendor&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontFamily=Georgia;fontSize=11.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="50" y="605" width="170" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- CENTER-LEFT: PROCESSES 1.0 - 4.0 (GANE & SARSON)      -->
+        <!-- ===================================================== -->
+
+        <!-- Process 1.0 -->
+        <mxCell id="p1" value="1.0" style="swimlane;rounded=1;arcSize=18;startSize=24;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="415" y="108" width="160" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1_body" value="&lt;b&gt;Manage Stall&lt;br&gt;Applications &amp;amp;&lt;br&gt;Registration&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Georgia;fontSize=11;fontColor=#000000;fillColor=none;strokeColor=none;" vertex="1" parent="p1">
+          <mxGeometry x="4" y="26" width="152" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- Process 2.0 -->
+        <mxCell id="p2" value="2.0" style="swimlane;rounded=1;arcSize=18;startSize=24;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="415" y="268" width="160" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2_body" value="&lt;b&gt;Manage Stalls&lt;br&gt;&amp;amp; Lease&lt;br&gt;Contracts&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Georgia;fontSize=11;fontColor=#000000;fillColor=none;strokeColor=none;" vertex="1" parent="p2">
+          <mxGeometry x="4" y="26" width="152" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- Process 3.0 -->
+        <mxCell id="p3" value="3.0" style="swimlane;rounded=1;arcSize=18;startSize=24;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="415" y="433" width="160" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3_body" value="&lt;b&gt;Manage Billing&lt;br&gt;&amp;amp; Payments&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Georgia;fontSize=11;fontColor=#000000;fillColor=none;strokeColor=none;" vertex="1" parent="p3">
+          <mxGeometry x="4" y="26" width="152" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- Process 4.0 -->
+        <mxCell id="p4" value="4.0" style="swimlane;rounded=1;arcSize=18;startSize=24;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="415" y="598" width="160" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="p4_body" value="&lt;b&gt;Manage Notices&lt;br&gt;&amp;amp; Maintenance&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Georgia;fontSize=11;fontColor=#000000;fillColor=none;strokeColor=none;" vertex="1" parent="p4">
+          <mxGeometry x="4" y="26" width="152" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- CENTER-RIGHT: DATA STORES D1 - D4                     -->
+        <!-- ===================================================== -->
+
+        <!-- D1: Rental Applications -->
+        <mxCell id="d1_group" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="710" y="128" width="196" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1_id" value="D1" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d1_group">
+          <mxGeometry width="38" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1_name" value="Rental Applications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d1_group">
+          <mxGeometry x="38" width="158" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- D2: Stalls & Lease Contracts -->
+        <mxCell id="d2_group" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="710" y="288" width="196" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2_id" value="D2" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d2_group">
+          <mxGeometry width="38" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2_name" value="Stalls &amp; Lease Contracts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d2_group">
+          <mxGeometry x="38" width="158" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- D3: Billings & Payments -->
+        <mxCell id="d3_group" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="710" y="453" width="196" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3_id" value="D3" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d3_group">
+          <mxGeometry width="38" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3_name" value="Billings &amp; Payments" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d3_group">
+          <mxGeometry x="38" width="158" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- D4: Notices & Maintenance -->
+        <mxCell id="d4_group" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="710" y="618" width="196" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d4_id" value="D4" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d4_group">
+          <mxGeometry width="38" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d4_name" value="Notices &amp; Maintenance" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d4_group">
+          <mxGeometry x="38" width="158" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- RIGHT SIDE: PROCESSES 5.0, 6.0, D5 & RIGHT ENTITIES   -->
+        <!-- ===================================================== -->
+
+        <!-- Process 5.0: Generate Reports -->
+        <mxCell id="p5" value="5.0" style="swimlane;rounded=1;arcSize=18;startSize=24;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="268" width="160" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="p5_body" value="&lt;b&gt;Generate Financial&lt;br&gt;&amp;amp; Occupancy&lt;br&gt;Reports&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Georgia;fontSize=11;fontColor=#000000;fillColor=none;strokeColor=none;" vertex="1" parent="p5">
+          <mxGeometry x="4" y="26" width="152" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- External Entity: Market Administrator (MEEDO) (Duplicate on right for clean routing) -->
+        <mxCell id="e_exec" value="&lt;b&gt;Market Administrator&lt;br&gt;(MEEDO)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontFamily=Georgia;fontSize=11.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="275" width="170" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- Process 6.0: Manage User Accounts & Audit Logs -->
+        <mxCell id="p6" value="6.0" style="swimlane;rounded=1;arcSize=18;startSize=24;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="598" width="160" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="p6_body" value="&lt;b&gt;Manage User&lt;br&gt;Accounts &amp;amp;&lt;br&gt;Audit Logs&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Georgia;fontSize=11;fontColor=#000000;fillColor=none;strokeColor=none;" vertex="1" parent="p6">
+          <mxGeometry x="4" y="26" width="152" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- External Entity: Market Administrator (MEEDO) (User Management) -->
+        <mxCell id="e_sysadmin" value="&lt;b&gt;Market Administrator&lt;br&gt;(MEEDO)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.3;fontFamily=Georgia;fontSize=11.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="605" width="170" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- D5: Users & Activity Logs -->
+        <mxCell id="d5_group" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="1012" y="775" width="196" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d5_id" value="D5" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontStyle=1;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d5_group">
+          <mxGeometry width="38" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="d5_name" value="Users &amp; Activity Logs" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Georgia;fontSize=11;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="d5_group">
+          <mxGeometry x="38" width="158" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- DATA FLOWS: LEFT ENTITIES <-> PROCESSES 1.0 - 4.0     -->
+        <!-- ===================================================== -->
+
+        <!-- Applicant <-> 1.0 -->
+        <mxCell id="f_app_p1" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="220" y="138" as="sourcePoint"/><mxPoint x="415" y="138" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_app_p1" value="Application info &amp;amp; permits" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="230" y="114" width="175" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_p1_app" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="166" as="sourcePoint"/><mxPoint x="220" y="166" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p1_app" value="Tracking code &amp;amp; status" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="230" y="170" width="175" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- Admin <-> 2.0 -->
+        <mxCell id="f_adm_p2" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="220" y="298" as="sourcePoint"/><mxPoint x="415" y="298" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_adm_p2" value="Stall rates &amp;amp; approval decision" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="228" y="274" width="180" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_p2_adm" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="326" as="sourcePoint"/><mxPoint x="220" y="326" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p2_adm" value="Lease contracts &amp;amp; stall map" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="228" y="330" width="180" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- Collector <-> 3.0 -->
+        <mxCell id="f_col_p3" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="220" y="463" as="sourcePoint"/><mxPoint x="415" y="463" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_col_p3" value="Payment verification &amp;amp; POS input" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="225" y="439" width="186" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_p3_col" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="491" as="sourcePoint"/><mxPoint x="220" y="491" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p3_col" value="O.R. slip &amp;amp; collection journal" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="228" y="495" width="180" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- Vendor <-> 4.0 -->
+        <mxCell id="f_ven_p4" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="220" y="628" as="sourcePoint"/><mxPoint x="415" y="628" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_ven_p4" value="Maintenance ticket &amp;amp; ack" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="228" y="604" width="180" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_p4_ven" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="656" as="sourcePoint"/><mxPoint x="220" y="656" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p4_ven" value="Notices &amp;amp; repair status" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="228" y="660" width="180" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- VERTICAL PROCESS-TO-PROCESS FLOWS (1.0 -> 2.0 -> 3.0 -> 4.0) -->
+        <!-- ===================================================== -->
+        <mxCell id="f_p1_p2" value="Validated application data" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry x="-0.05" relative="1" as="geometry"><mxPoint x="495" y="194" as="sourcePoint"/><mxPoint x="495" y="268" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="f_p2_p3" value="Active lease &amp;amp; rental rate" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry x="-0.05" relative="1" as="geometry"><mxPoint x="495" y="354" as="sourcePoint"/><mxPoint x="495" y="433" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="f_p3_p4" value="Overdue billing alert" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=10;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry x="-0.05" relative="1" as="geometry"><mxPoint x="495" y="519" as="sourcePoint"/><mxPoint x="495" y="598" as="targetPoint"/></mxGeometry>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- PROCESSES 1.0 - 4.0 <-> DATA STORES D1 - D4           -->
+        <!-- ===================================================== -->
+
+        <!-- 1.0 <-> D1 -->
+        <mxCell id="f_p1_d1" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="575" y="138" as="sourcePoint"/><mxPoint x="715" y="138" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p1_d1" value="Application data" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="585" y="116" width="120" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_d1_p1" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="162" as="sourcePoint"/><mxPoint x="575" y="162" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_d1_p1" value="Application records" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="585" y="165" width="120" height="18" as="geometry"/>
+        </mxCell>
+
+        <!-- 2.0 <-> D2 -->
+        <mxCell id="f_p2_d2" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="575" y="298" as="sourcePoint"/><mxPoint x="715" y="298" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p2_d2" value="Stall &amp;amp; lease data" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="585" y="276" width="120" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_d2_p2" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="322" as="sourcePoint"/><mxPoint x="575" y="322" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_d2_p2" value="Lease records" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="585" y="325" width="120" height="18" as="geometry"/>
+        </mxCell>
+
+        <!-- 3.0 <-> D3 -->
+        <mxCell id="f_p3_d3" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="575" y="463" as="sourcePoint"/><mxPoint x="715" y="463" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p3_d3" value="Billing &amp;amp; payment data" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="580" y="441" width="130" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_d3_p3" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="487" as="sourcePoint"/><mxPoint x="575" y="487" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_d3_p3" value="Payment records" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="585" y="490" width="120" height="18" as="geometry"/>
+        </mxCell>
+
+        <!-- 4.0 <-> D4 -->
+        <mxCell id="f_p4_d4" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="575" y="628" as="sourcePoint"/><mxPoint x="715" y="628" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p4_d4" value="Notice &amp;amp; ticket data" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="582" y="606" width="126" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_d4_p4" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="652" as="sourcePoint"/><mxPoint x="575" y="652" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_d4_p4" value="Notice &amp;amp; repair logs" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="582" y="655" width="126" height="18" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- DATA STORES D1 - D4 -> PROCESS 5.0 (REPORTS)          -->
+        <!-- ===================================================== -->
+        <mxCell id="f_d1_p5" value="Application records" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry x="-0.25" y="12" relative="1" as="geometry">
+            <mxPoint x="906" y="150" as="sourcePoint"/>
+            <mxPoint x="1110" y="268" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1110" y="150"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_d2_p5" value="Occupancy data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry y="14" relative="1" as="geometry">
+            <mxPoint x="906" y="310" as="sourcePoint"/>
+            <mxPoint x="1030" y="310" as="targetPoint"/>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_d3_p5" value="Revenue &amp; arrears" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry x="0.1" y="12" relative="1" as="geometry">
+            <mxPoint x="906" y="475" as="sourcePoint"/>
+            <mxPoint x="1075" y="354" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="975" y="475"/>
+              <mxPoint x="975" y="395"/>
+              <mxPoint x="1075" y="395"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_d4_p5" value="Maintenance summary" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry x="-0.15" y="-12" relative="1" as="geometry">
+            <mxPoint x="906" y="640" as="sourcePoint"/>
+            <mxPoint x="1110" y="354" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="990" y="640"/>
+              <mxPoint x="990" y="430"/>
+              <mxPoint x="1110" y="430"/>
+            </Array>
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 5.0 -> LGU Executive -->
+        <mxCell id="f_p5_exec" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1190" y="310" as="sourcePoint"/><mxPoint x="1340" y="310" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p5_exec" value="Revenue reports&lt;br&gt;Occupancy statistics&lt;br&gt;Delinquency &amp;amp; COA reports" style="text;html=1;align=left;verticalAlign=bottom;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="256" width="135" height="48" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- PROCESS 6.0 <-> SYSTEM ADMIN & D5                     -->
+        <!-- ===================================================== -->
+        <mxCell id="f_sys_p6" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1340" y="628" as="sourcePoint"/><mxPoint x="1190" y="628" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_sys_p6" value="User roles &amp;amp; config data" style="text;html=1;align=center;verticalAlign=bottom;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1196" y="606" width="140" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_p6_sys" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1190" y="656" as="sourcePoint"/><mxPoint x="1340" y="656" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p6_sys" value="Audit logs &amp;amp; user status" style="text;html=1;align=center;verticalAlign=top;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1196" y="660" width="140" height="18" as="geometry"/>
+        </mxCell>
+
+        <!-- 6.0 <-> D5 -->
+        <mxCell id="f_p6_d5" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1090" y="684" as="sourcePoint"/><mxPoint x="1090" y="775" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_p6_d5" value="Updated user &amp;amp; log data" style="text;html=1;align=right;verticalAlign=middle;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="945" y="718" width="138" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_d5_p6" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1130" y="775" as="sourcePoint"/><mxPoint x="1130" y="684" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="l_d5_p6" value="User account records" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1138" y="718" width="135" height="22" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- LEGEND BOX (BOTTOM-LEFT)                              -->
+        <!-- ===================================================== -->
+        <mxCell id="legend_box" value="" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="748" width="760" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend_title" value="&lt;b&gt;Legend:&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="62" y="754" width="80" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- Legend Item 1: External Entity -->
+        <mxCell id="leg_ent_box" value="" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="66" y="782" width="68" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_ent_lbl" value="External Entity&lt;br&gt;(person or organization)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="140" y="782" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Legend Item 2: Process -->
+        <mxCell id="leg_proc_box" value="" style="swimlane;rounded=1;arcSize=22;startSize=14;fillColor=none;strokeColor=#000000;strokeWidth=1.2;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="276" y="778" width="60" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_proc_lbl" value="Process&lt;br&gt;(numbered with name)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="342" y="782" width="115" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Legend Item 3: Data Store -->
+        <mxCell id="leg_ds_id" value="Dx" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="470" y="786" width="28" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_ds_body" value="" style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="498" y="786" width="52" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_ds_lbl" value="Data Store&lt;br&gt;(data repository)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="556" y="782" width="95" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Legend Item 4: Data Flow -->
+        <mxCell id="leg_flow_arr" value="" style="edgeStyle=none;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="658" y="802" as="sourcePoint"/><mxPoint x="720" y="802" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="leg_flow_lbl" value="Data Flow&lt;br&gt;(labeled)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Georgia;fontSize=9.5;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="726" y="782" width="75" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ===================================================== -->
+        <!-- CAPTION                                               -->
+        <!-- ===================================================== -->
+        <mxCell id="caption_dfd1" value="&lt;i&gt;Level 1 Data Flow Diagram (DFD) — Basista Public Market Stall Rental &amp;amp; Payment Monitoring System&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="380" y="882" width="800" height="30" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

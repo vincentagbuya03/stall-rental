@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CollectorController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\VendorController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,6 +21,10 @@ Route::get('/apply', [PublicController::class, 'showApply'])->name('public.apply
 Route::post('/apply', [PublicController::class, 'submitApply'])->name('public.apply.submit');
 Route::get('/apply/success/{reference}', [PublicController::class, 'applySuccess'])->name('public.apply.success');
 Route::get('/track', [PublicController::class, 'trackApplication'])->name('public.track');
+
+if (! app()->isProduction()) {
+    Route::inertia('/design-system', 'Dev/DesignSystem')->name('dev.design-system');
+}
 
 // Authentication & Fast Demo Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -43,6 +47,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Stalls
     Route::get('/stalls', [AdminController::class, 'stalls'])->name('stalls.index');
+    Route::patch('/stalls/layout', [AdminController::class, 'updateStallLayout'])->name('stalls.layout.update');
     Route::get('/stalls/create', [AdminController::class, 'createStall'])->name('stalls.create');
     Route::post('/stalls', [AdminController::class, 'storeStall'])->name('stalls.store');
     Route::get('/stalls/{id}/edit', [AdminController::class, 'editStall'])->name('stalls.edit');

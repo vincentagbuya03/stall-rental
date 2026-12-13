@@ -52,7 +52,7 @@
 
                     <div class="flex flex-col gap-2 shrink-0">
                         @if($p->proof_image)
-                            <a href="{{ asset('storage/' . $p->proof_image) }}" target="_blank" class="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs text-center inline-flex items-center gap-1.5 justify-center">
+                            <a href="{{ \App\Services\FileStorageService::url($p->proof_image) }}" target="_blank" class="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs text-center inline-flex items-center gap-1.5 justify-center">
                                 <i class="fa-solid fa-image"></i>
                                 <span>Inspect Proof</span>
                             </a>

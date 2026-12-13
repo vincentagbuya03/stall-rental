@@ -1,15 +1,53 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+    Building2,
+    FilePenLine,
+    FilterX,
+    LayoutGrid,
+    Map,
+    MapPin,
+    Maximize2,
+    Search,
+    X,
+} from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
-import { Badge, Button, Card, Container, inputClass } from '../../Components/ui';
-import { peso, stallStatus } from '../../lib/status';
+import MarketFloorPlan2D from '../../Components/MarketFloorPlan2D';
+import { Badge, Button, Card, Container, Input, Select } from '../../Components/ui';
+import { cn } from '../../lib/cn';
+import { DURATION, EASE_OUT, fadeUp, hoverLift, staggerContainer, useReducedMotion } from '../../lib/motion';
+import { peso, sectionCategory, stallStatus } from '../../lib/status';
 
-const legend = ['available', 'occupied', 'under_maintenance', 'reserved'];
+/* Floor map tiles encode STATUS ONLY:
+   green = vacant, muted blue = occupied, orange = reserved / under maintenance */
+const MAP_TILE_STATUS = {
+    available:
+        'border-2 border-success bg-success-soft text-success-soft-foreground shadow-soft hover:bg-primary-700 hover:border-primary-700 hover:text-white hover:shadow-card',
+    occupied:
+        'border border-info/25 bg-info-soft/50 text-info-soft-foreground/80 opacity-85 hover:opacity-100 hover:border-info hover:bg-info-soft',
+    reserved:
+        'border border-accent/45 bg-accent-soft text-accent-soft-foreground hover:border-accent hover:bg-accent hover:text-white',
+    under_maintenance:
+        'border border-accent/45 bg-accent-soft text-accent-soft-foreground hover:border-accent hover:bg-accent hover:text-white',
+};
 
-export default function Stalls({ stalls, sections, sectionId, status, search }) {
-    const [viewMode, setViewMode] = useState('grid');
+const MAP_LEGEND = [
+    { label: 'Vacant (Available)', dot: 'bg-success', ring: 'ring-success/30' },
+    { label: 'Occupied', dot: 'bg-info/70', ring: 'ring-info/25' },
+    { label: 'Reserved / Maintenance', dot: 'bg-accent', ring: 'ring-accent/30' },
+];
+
+export default function Stalls({ stalls, allStalls = [], sections = [], sectionId, status, search }) {
+    const prefersReducedMotion = useReducedMotion();
+    const [viewMode, setViewMode] = useState('map');
     const [selectedStall, setSelectedStall] = useState(null);
-    const modalRef = useRef(null);
+    const [filtering, setFiltering] = useState(false);
+    const closeDrawerBtnRef = useRef(null);
+
+    const floorPlanStalls = allStalls.length > 0 ? allStalls : stalls?.data ?? [];
+    const hasActiveFilter = Boolean(sectionId || status || search);
+    const matchingIds = hasActiveFilter ? new Set((stalls?.data ?? []).map((s) => s.id)) : null;
 
     const [formState, setFormState] = useState({
         search: search || '',
@@ -19,122 +57,118 @@ export default function Stalls({ stalls, sections, sectionId, status, search }) 
 
     const handleFilterSubmit = (event) => {
         event.preventDefault();
-        router.get('/stalls', formState, { preserveState: true });
+        router.get('/stalls', formState, {
+            preserveState: true,
+            onStart: () => setFiltering(true),
+            onFinish: () => setFiltering(false),
+        });
     };
 
     const handleReset = () => {
         setFormState({ search: '', section_id: '', status: '' });
-        router.get('/stalls', {}, { preserveState: true });
+        router.get('/stalls', {}, {
+            preserveState: true,
+            onStart: () => setFiltering(true),
+            onFinish: () => setFiltering(false),
+        });
     };
 
-    const openStallModal = (stall) => {
-        setSelectedStall(stall);
-        modalRef.current?.showModal();
-    };
+    useEffect(() => {
+        if (!selectedStall) {
+            return undefined;
+        }
+        closeDrawerBtnRef.current?.focus();
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setSelectedStall(null);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [selectedStall]);
 
-    const closeStallModal = () => {
-        modalRef.current?.close();
-    };
+    const selectedMeta = selectedStall ? stallStatus(selectedStall.status) : null;
+    const selectedCat = selectedStall ? sectionCategory(selectedStall.section) : null;
 
     return (
         <PublicLayout>
             <Head title="Stalls & Interactive Floor Map - Basista Public Market" />
 
-            <section className="border-b border-slate-800 bg-slate-950 py-12 text-white">
-                <Container>
-                    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            {/* Palengke Photo Header Banner matching Home */}
+            <section className="relative overflow-hidden bg-primary-950 text-white">
+                <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                    <img src="/images/hero.jpg" alt="" className="size-full object-cover object-center" />
+                    <div
+                        className="absolute inset-0"
+                        style={{
+                            background: 'linear-gradient(90deg, rgba(10, 40, 25, 0.78) 0%, rgba(10, 40, 25, 0.45) 45%, transparent 65%)',
+                        }}
+                    />
+                </div>
+                <Container className="relative z-10 py-12 sm:py-16">
+                    <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
                         <div className="max-w-2xl">
-                            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">Basista Public Market</p>
-                            <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-                                Stall directory &amp; availability map
+                            <p className="text-caption font-extrabold uppercase tracking-[0.16em] text-palengke-yellow">
+                                Basista Public Market · Pangasinan
+                            </p>
+                            <h1 className="mt-2 font-display text-h1 text-white drop-shadow-sm">
+                                Mapa at Talaan ng mga Puwesto
                             </h1>
-                            <p className="mt-2 text-sm leading-relaxed text-slate-300 text-pretty sm:text-base">
-                                Browse stalls by section, compare rental pricing, and check live occupancy status.
+                            <p className="mt-2 text-body text-white/90">
+                                Click any stall tile on the floor map to inspect dimensions, official lease rates, and apply
+                                online.
                             </p>
                         </div>
-                        <Button href="/apply" size="md">
-                            <i className="fa-solid fa-file-pen" aria-hidden="true"></i>
+                        <Button href="/apply" variant="sun" size="md" leftIcon={<FilePenLine className="size-4" />}>
                             Apply for a stall
                         </Button>
                     </div>
-
-                    <ul className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-sm">
-                        <li className="font-semibold text-slate-300">Status legend</li>
-                        {legend.map((key) => {
-                            const meta = stallStatus(key);
-                            return (
-                                <li key={key} className="flex items-center gap-2 text-slate-300">
-                                    <span className={`size-2.5 rounded-full ${meta.dot}`} aria-hidden="true" />
-                                    {meta.label}
-                                </li>
-                            );
-                        })}
-                    </ul>
                 </Container>
+                <div className="awning-stripe awning-green relative z-10" aria-hidden="true" />
             </section>
 
-            <Container className="py-10">
-                <Card className="p-5 sm:p-6">
+            <Container className="py-8 sm:py-10">
+                {/* Filter & View Switcher */}
+                <Card padding="md">
                     <search>
                         <form onSubmit={handleFilterSubmit} className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <div>
-                                <label htmlFor="search-input" className="mb-1.5 block text-sm font-semibold text-slate-700">
-                                    Search stall or location
-                                </label>
-                                <div className="relative">
-                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                        <i className="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
-                                    </span>
-                                    <input
-                                        type="search"
-                                        id="search-input"
-                                        value={formState.search}
-                                        onChange={(event) => setFormState({ ...formState, search: event.target.value })}
-                                        placeholder="e.g. WET-M01 or East Gate"
-                                        autoComplete="off"
-                                        spellCheck={false}
-                                        className={`${inputClass} pl-10`}
-                                    />
-                                </div>
-                            </div>
+                            <Input
+                                label="Search stall or location"
+                                type="search"
+                                value={formState.search}
+                                onChange={(e) => setFormState({ ...formState, search: e.target.value })}
+                                placeholder="e.g. WET-M01 or East Gate"
+                                autoComplete="off"
+                                spellCheck={false}
+                                leftIcon={<Search className="size-4" />}
+                            />
 
-                            <div>
-                                <label htmlFor="section-select" className="mb-1.5 block text-sm font-semibold text-slate-700">
-                                    Market section
-                                </label>
-                                <select
-                                    id="section-select"
-                                    value={formState.section_id}
-                                    onChange={(event) => setFormState({ ...formState, section_id: event.target.value })}
-                                    className={inputClass}>
-                                    <option value="">All market sections</option>
-                                    {sections.map((section) => (
-                                        <option key={section.id} value={section.id}>
-                                            {section.name} ({section.code})
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                            <Select
+                                label="Market section"
+                                value={formState.section_id}
+                                onChange={(e) => setFormState({ ...formState, section_id: e.target.value })}
+                                placeholder="All market sections"
+                                options={sections.map((section) => ({
+                                    value: String(section.id),
+                                    label: `${section.name} (${section.code})`,
+                                }))}
+                            />
 
-                            <div>
-                                <label htmlFor="status-select" className="mb-1.5 block text-sm font-semibold text-slate-700">
-                                    Occupancy status
-                                </label>
-                                <select
-                                    id="status-select"
-                                    value={formState.status}
-                                    onChange={(event) => setFormState({ ...formState, status: event.target.value })}
-                                    className={inputClass}>
-                                    <option value="">All statuses</option>
-                                    <option value="available">Available for rent</option>
-                                    <option value="occupied">Occupied</option>
-                                    <option value="under_maintenance">Under maintenance</option>
-                                    <option value="reserved">Reserved</option>
-                                </select>
-                            </div>
+                            <Select
+                                label="Occupancy status"
+                                value={formState.status}
+                                onChange={(e) => setFormState({ ...formState, status: e.target.value })}
+                                placeholder="All statuses"
+                                options={[
+                                    { value: 'available', label: 'Vacant (Available)' },
+                                    { value: 'occupied', label: 'Occupied' },
+                                    { value: 'under_maintenance', label: 'Under maintenance' },
+                                    { value: 'reserved', label: 'Reserved' },
+                                ]}
+                            />
 
                             <div className="flex gap-2">
-                                <Button type="submit" className="flex-1">
+                                <Button type="submit" variant="primary" loading={filtering} className="flex-1">
                                     Filter stalls
                                 </Button>
                                 <Button type="button" variant="outline" onClick={handleReset}>
@@ -144,96 +178,131 @@ export default function Stalls({ stalls, sections, sectionId, status, search }) 
                         </form>
                     </search>
 
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-                        <div className="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="View mode">
-                            <button
-                                type="button"
-                                onClick={() => setViewMode('grid')}
-                                aria-pressed={viewMode === 'grid'}
-                                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                                    viewMode === 'grid' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                                }`}>
-                                <i className="fa-solid fa-grip" aria-hidden="true"></i>
-                                Card grid
-                            </button>
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                        <div className="inline-flex rounded-control border border-border bg-surface-muted p-1" role="group" aria-label="View mode">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('map')}
                                 aria-pressed={viewMode === 'map'}
-                                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                                    viewMode === 'map' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                                }`}>
-                                <i className="fa-solid fa-map-location-dot" aria-hidden="true"></i>
-                                Floor map
+                                className={cn(
+                                    'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-body-sm font-semibold transition',
+                                    viewMode === 'map'
+                                        ? 'bg-primary-700 text-white shadow-soft'
+                                        : 'text-muted-foreground hover:text-foreground',
+                                )}>
+                                <Map className="size-4" aria-hidden="true" />
+                                Interactive floor map
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('grid')}
+                                aria-pressed={viewMode === 'grid'}
+                                className={cn(
+                                    'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-body-sm font-semibold transition',
+                                    viewMode === 'grid'
+                                        ? 'bg-primary-700 text-white shadow-soft'
+                                        : 'text-muted-foreground hover:text-foreground',
+                                )}>
+                                <LayoutGrid className="size-4" aria-hidden="true" />
+                                Card directory
                             </button>
                         </div>
 
-                        <p className="text-sm text-slate-500">
-                            Showing <span className="font-bold text-slate-800">{stalls.total}</span> registered stalls
+                        <p className="text-body-sm text-muted-foreground">
+                            Showing <span className="font-bold text-foreground">{stalls.total}</span> registered stalls
                         </p>
                     </div>
                 </Card>
 
+                {/* Interactive 2D Architectural Floor Plan View */}
+                {viewMode === 'map' && (
+                    <section className="mt-8 space-y-4">
+                        <MarketFloorPlan2D
+                            stalls={floorPlanStalls}
+                            matchingIds={matchingIds}
+                            selectedStallId={selectedStall?.id ?? null}
+                            onSelectStall={setSelectedStall}
+                        />
+                    </section>
+                )}
+
+                {/* Card Directory View */}
                 {viewMode === 'grid' && (
-                    <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <motion.div
+                        variants={staggerContainer(0.04)}
+                        initial="hidden"
+                        animate="visible"
+                        className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {stalls.data && stalls.data.length > 0 ? (
                             stalls.data.map((stall) => {
                                 const meta = stallStatus(stall.status);
+                                const cat = sectionCategory(stall.section);
+
                                 return (
-                                    <Card
-                                        key={stall.id}
-                                        className="flex flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-card-hover">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <Badge tone={meta.tone} dot={meta.dot}>
-                                                {meta.label}
-                                            </Badge>
-                                            <span className="text-sm font-medium text-slate-500">{stall.section?.code}</span>
-                                        </div>
-
-                                        <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">{stall.stall_number}</h2>
-                                        <p className="text-sm text-slate-500">{stall.section?.name}</p>
-
-                                        <dl className="mt-4 space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
-                                            <div className="flex justify-between gap-4">
-                                                <dt className="text-slate-500">Floor area</dt>
-                                                <dd className="font-semibold text-slate-800">{stall.size_sqm} m²</dd>
-                                            </div>
-                                            <div className="flex justify-between gap-4">
-                                                <dt className="text-slate-500">Monthly rent</dt>
-                                                <dd className="font-bold text-emerald-700">{peso(stall.monthly_rate)}</dd>
-                                            </div>
-                                            <div className="flex justify-between gap-4 border-t border-slate-200/70 pt-2">
-                                                <dt className="text-slate-500">Location</dt>
-                                                <dd className="max-w-36 truncate text-right font-medium text-slate-700">
-                                                    {stall.location_notes || 'Standard corridor'}
-                                                </dd>
-                                            </div>
-                                        </dl>
-
-                                        <div className="mt-auto pt-5">
-                                            {stall.status === 'available' ? (
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <Button type="button" variant="outline" size="sm" onClick={() => openStallModal(stall)}>
-                                                        View specs
-                                                    </Button>
-                                                    <Button href={`/apply?stall_id=${stall.id}`} size="sm">
-                                                        Apply now
-                                                    </Button>
+                                    <motion.div key={stall.id} variants={fadeUp} {...hoverLift}>
+                                        <Card className="flex h-full flex-col overflow-hidden hover:border-border-strong hover:shadow-card-hover">
+                                            <div className={cn('awning-stripe', `awning-${cat.tone}`)} aria-hidden="true" />
+                                            <div className="flex flex-1 flex-col p-5 pt-6">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <Badge tone={meta.tone} dot={meta.dot}>
+                                                        {meta.label}
+                                                    </Badge>
+                                                    <Badge tone={cat.tone} size="sm">
+                                                        {stall.section?.code}
+                                                    </Badge>
                                                 </div>
-                                            ) : (
-                                                <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => openStallModal(stall)}>
-                                                    View stall details
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </Card>
+
+                                                <h2 className="mt-4 font-display text-h3 text-foreground">{stall.stall_number}</h2>
+                                                <p className="text-body-sm text-muted-foreground">{stall.section?.name}</p>
+
+                                                <dl className="mt-4 space-y-2 rounded-control border border-border bg-surface-muted/60 p-3.5 text-body-sm">
+                                                    <div className="flex justify-between gap-4">
+                                                        <dt className="text-muted-foreground">Floor area</dt>
+                                                        <dd className="font-semibold text-foreground">{stall.size_sqm} m²</dd>
+                                                    </div>
+                                                    <div className="flex justify-between gap-4">
+                                                        <dt className="text-muted-foreground">Monthly rent</dt>
+                                                        <dd className="font-bold text-primary">{peso(stall.monthly_rate)}</dd>
+                                                    </div>
+                                                </dl>
+
+                                                <div className="mt-auto pt-5">
+                                                    {stall.status === 'available' ? (
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() => setSelectedStall(stall)}>
+                                                                Inspect
+                                                            </Button>
+                                                            <Button href={`/apply?stall_id=${stall.id}`} variant="primary" size="sm">
+                                                                Apply now
+                                                            </Button>
+                                                        </div>
+                                                    ) : (
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="w-full"
+                                                            onClick={() => setSelectedStall(stall)}>
+                                                            View details
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </Card>
+                                    </motion.div>
                                 );
                             })
                         ) : (
-                            <Card className="col-span-full border-dashed p-12 text-center">
-                                <i className="fa-solid fa-filter-circle-xmark text-3xl text-slate-400" aria-hidden="true"></i>
-                                <h2 className="mt-3 text-base font-bold text-slate-800">No stalls match your filters</h2>
-                                <p className="mt-1 text-sm text-slate-500">Try resetting the search keywords or section dropdown.</p>
+                            <Card padding="lg" className="col-span-full border-dashed text-center">
+                                <FilterX className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />
+                                <h2 className="mt-3 font-display text-h4 text-foreground">No stalls match your filters</h2>
+                                <p className="mt-1 text-body-sm text-muted-foreground">
+                                    Try clearing the search keywords or selecting another market section.
+                                </p>
                                 <div className="mt-5">
                                     <Button type="button" onClick={handleReset}>
                                         Clear all filters
@@ -241,154 +310,140 @@ export default function Stalls({ stalls, sections, sectionId, status, search }) 
                                 </div>
                             </Card>
                         )}
-                    </div>
+                    </motion.div>
                 )}
 
-                {viewMode === 'map' && (
-                    <Card className="mt-8 p-6">
-                        <div className="mb-6 border-b border-slate-100 pb-5">
-                            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                                <i className="fa-solid fa-building text-emerald-600" aria-hidden="true"></i>
-                                Basista Public Market floor plan
-                            </h2>
-                            <p className="mt-1 text-sm text-slate-500">Select any stall tile to view specifications and lease terms.</p>
-                        </div>
-
-                        <div className="space-y-5">
-                            {sections.map((section) => {
-                                const sectionStalls = stalls.data?.filter((stall) => stall.market_section_id === section.id) || [];
-                                return (
-                                    <div key={section.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
-                                                <span className="size-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
-                                                <h3 className="text-sm font-bold text-slate-800">{section.name}</h3>
-                                                <Badge tone="slate">{section.code}</Badge>
-                                            </div>
-                                            <span className="text-sm text-slate-500">{sectionStalls.length} stalls filtered</span>
-                                        </div>
-
-                                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-                                            {sectionStalls.length > 0 ? (
-                                                sectionStalls.map((stall) => {
-                                                    const meta = stallStatus(stall.status);
-                                                    const colorClass =
-                                                        stall.status === 'available'
-                                                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white'
-                                                            : stall.status === 'occupied'
-                                                              ? 'border-blue-300 bg-blue-50 text-blue-800 hover:border-blue-600 hover:bg-blue-600 hover:text-white'
-                                                              : stall.status === 'under_maintenance'
-                                                                ? 'border-amber-300 bg-amber-50 text-amber-800 hover:border-amber-600 hover:bg-amber-600 hover:text-white'
-                                                                : 'border-violet-300 bg-violet-50 text-violet-800 hover:border-violet-600 hover:bg-violet-600 hover:text-white';
-
-                                                    return (
-                                                        <button
-                                                            key={stall.id}
-                                                            type="button"
-                                                            onClick={() => openStallModal(stall)}
-                                                            className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center transition ${colorClass}`}>
-                                                            <span className="text-sm font-bold tracking-tight">{stall.stall_number}</span>
-                                                            <span className="mt-0.5 text-[11px] opacity-80">{stall.size_sqm} m²</span>
-                                                            <span className="sr-only">{meta.label}</span>
-                                                        </button>
-                                                    );
-                                                })
-                                            ) : (
-                                                <p className="col-span-full py-4 text-center text-sm italic text-slate-400">
-                                                    No stalls match your filters in this section.
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </Card>
-                )}
-
-                {viewMode === 'grid' && stalls.links && stalls.links.length > 3 && (
-                    <nav className="mt-8 flex items-center justify-center gap-1" aria-label="Pagination">
+                {/* Pagination */}
+                {stalls.links && stalls.links.length > 3 && (
+                    <nav className="mt-8 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pagination">
                         {stalls.links.map((link, index) => (
                             <Link
                                 key={index}
                                 href={link.url || '#'}
                                 dangerouslySetInnerHTML={{ __html: link.label }}
                                 aria-current={link.active ? 'page' : undefined}
-                                className={`rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
+                                className={cn(
+                                    'rounded-control border px-3.5 py-2 text-body-sm font-semibold transition',
                                     link.active
-                                        ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                                        ? 'border-primary-700 bg-primary-700 text-white shadow-soft'
                                         : !link.url
-                                          ? 'pointer-events-none border-slate-200 opacity-40'
-                                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                                }`}
+                                          ? 'pointer-events-none border-border opacity-40'
+                                          : 'border-border bg-surface text-foreground hover:bg-surface-muted',
+                                )}
                             />
                         ))}
                     </nav>
                 )}
             </Container>
 
-            <dialog
-                ref={modalRef}
-                aria-labelledby="stall-modal-title"
-                className="my-auto w-full max-w-md rounded-3xl border-0 bg-white p-0 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm">
+            {/* Slide-In Stall Detail Panel */}
+            <AnimatePresence>
                 {selectedStall && (
-                    <div className="p-6">
-                        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                            <div>
-                                <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-600">
-                                    {selectedStall.section?.name}
-                                </p>
-                                <h2 id="stall-modal-title" className="mt-1 text-2xl font-bold text-slate-900">
-                                    Stall {selectedStall.stall_number}
-                                </h2>
+                    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="drawer-stall-title">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+                            exit={{ opacity: 0, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+                            onClick={() => setSelectedStall(null)}
+                            aria-hidden="true"
+                            className="fixed inset-0 bg-foreground/45 backdrop-blur-xs"
+                        />
+
+                        <motion.aside
+                            initial={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
+                            animate={prefersReducedMotion ? { opacity: 1 } : { x: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
+                            exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%', transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+                            className="relative z-10 flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border bg-surface text-foreground shadow-overlay">
+                            <div className={cn('awning-stripe shrink-0', `awning-${selectedCat.tone}`)} aria-hidden="true" />
+
+                            <div className="flex items-start justify-between gap-4 border-b border-border px-6 pt-6 pb-5">
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Badge tone={selectedMeta.tone} dot={selectedMeta.dot}>
+                                            {selectedMeta.label}
+                                        </Badge>
+                                        <Badge tone={selectedCat.tone} size="sm">
+                                            {selectedStall.section?.name}
+                                        </Badge>
+                                    </div>
+                                    <h2 id="drawer-stall-title" className="mt-3 font-display text-h2 text-foreground">
+                                        Stall {selectedStall.stall_number}
+                                    </h2>
+                                    <p className="text-body-sm text-muted-foreground">
+                                        {selectedStall.section?.floor ?? 'Ground Floor'} · Basista Public Market
+                                    </p>
+                                </div>
+                                <button
+                                    ref={closeDrawerBtnRef}
+                                    type="button"
+                                    onClick={() => setSelectedStall(null)}
+                                    aria-label="Close stall details"
+                                    className="grid size-9 shrink-0 place-items-center rounded-control text-muted-foreground transition hover:bg-surface-muted hover:text-foreground">
+                                    <X className="size-5" aria-hidden="true" />
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                onClick={closeStallModal}
-                                aria-label="Close dialog"
-                                className="grid size-9 place-items-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200">
-                                <i className="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
-                            </button>
-                        </div>
 
-                        <div className="space-y-3 py-5">
-                            <div className="flex items-center justify-between gap-4 text-sm">
-                                <span className="text-slate-500">Status</span>
-                                <Badge tone={stallStatus(selectedStall.status).tone} dot={stallStatus(selectedStall.status).dot}>
-                                    {stallStatus(selectedStall.status).label}
-                                </Badge>
+                            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+                                <div className="rounded-card border border-border bg-surface-muted/60 p-4">
+                                    <p className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
+                                        Official Monthly Lease
+                                    </p>
+                                    <p className="mt-1 font-display text-h1 tabular-nums text-primary">
+                                        {peso(selectedStall.monthly_rate)}
+                                    </p>
+                                    <p className="mt-0.5 text-caption text-muted-foreground">
+                                        Daily option: {peso(selectedStall.daily_rate ?? selectedStall.monthly_rate / 30)} / day
+                                    </p>
+                                </div>
+
+                                <dl className="grid grid-cols-2 gap-3 text-body-sm">
+                                    <div className="rounded-control border border-border bg-surface p-3.5">
+                                        <dt className="flex items-center gap-1.5 text-caption text-muted-foreground">
+                                            <Maximize2 className="size-3.5" aria-hidden="true" />
+                                            Floor area
+                                        </dt>
+                                        <dd className="mt-1 font-display text-h4 text-foreground">
+                                            {selectedStall.size_sqm} m²
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-control border border-border bg-surface p-3.5">
+                                        <dt className="text-caption text-muted-foreground">Section code</dt>
+                                        <dd className="mt-1 font-display text-h4 text-foreground">
+                                            {selectedStall.section?.code}
+                                        </dd>
+                                    </div>
+                                </dl>
+
+                                <div className="rounded-control border border-border bg-surface-muted/40 p-4 text-body-sm">
+                                    <p className="text-caption font-bold uppercase tracking-wide text-muted-foreground">
+                                        Location notes
+                                    </p>
+                                    <p className="mt-1 text-foreground">
+                                        {selectedStall.location_notes ||
+                                            'Centrally located within the Basista Public Market aisle with standard pedestrian foot traffic.'}
+                                    </p>
+                                </div>
                             </div>
 
-                            <dl className="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-4 text-sm">
-                                <div className="flex justify-between gap-4">
-                                    <dt className="text-slate-500">Floor dimension</dt>
-                                    <dd className="font-semibold text-slate-900">{selectedStall.size_sqm} sq. meters</dd>
-                                </div>
-                                <div className="flex justify-between gap-4">
-                                    <dt className="text-slate-500">Monthly lease</dt>
-                                    <dd className="text-base font-bold text-emerald-700">{peso(selectedStall.monthly_rate)}</dd>
-                                </div>
-                                <div className="flex justify-between gap-4 border-t border-slate-200/70 pt-2">
-                                    <dt className="text-slate-500">Location</dt>
-                                    <dd className="font-medium text-slate-700">{selectedStall.location_notes || 'Standard corridor'}</dd>
-                                </div>
-                            </dl>
-                        </div>
-
-                        <div className="flex gap-3 pt-2">
-                            <Button type="button" variant="outline" onClick={closeStallModal} className="flex-1">
-                                Close
-                            </Button>
-                            {selectedStall.status === 'available' && (
-                                <Button href={`/apply?stall_id=${selectedStall.id}`} className="flex-1">
-                                    <i className="fa-solid fa-file-pen text-xs" aria-hidden="true"></i>
-                                    Apply
+                            <div className="flex flex-col gap-2.5 border-t border-border bg-surface-muted/50 px-6 py-4">
+                                {selectedStall.status === 'available' && (
+                                    <Button
+                                        href={`/apply?stall_id=${selectedStall.id}`}
+                                        variant="primary"
+                                        size="lg"
+                                        leftIcon={<FilePenLine className="size-4" />}
+                                        className="w-full">
+                                        Apply now for Stall {selectedStall.stall_number}
+                                    </Button>
+                                )}
+                                <Button href={`/stalls/${selectedStall.id}`} variant="outline" size="md" className="w-full">
+                                    View full specifications
                                 </Button>
-                            )}
-                        </div>
+                            </div>
+                        </motion.aside>
                     </div>
                 )}
-            </dialog>
+            </AnimatePresence>
         </PublicLayout>
     );
 }

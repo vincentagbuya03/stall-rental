@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Billing;
+use App\Models\LeaseContract;
+use App\Models\MaintenanceRequest;
+use App\Models\Notice;
 use App\Models\Payment;
 use App\Models\Stall;
-use App\Models\LeaseContract;
-use App\Models\Notice;
-use App\Models\MaintenanceRequest;
-use App\Models\ActivityLog;
-use Illuminate\Http\Request;
+use App\Services\FileStorageService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class VendorController extends Controller
@@ -114,21 +115,21 @@ class VendorController extends Controller
         return view('vendor.submit_payment', compact('billing'));
     }
 
-    public function storePaymentSubmission(Request $request, $billingId)
+    public function storePaymentSubmission(Request $request, $billingId, FileStorageService $fileStorage)
     {
         $user = auth()->user();
         $billing = Billing::where('vendor_id', $user->id)->findOrFail($billingId);
 
         $validated = $request->validate([
-            'amount_paid' => 'required|numeric|min:1|max:' . ($billing->balance + 500),
+            'amount_paid' => 'required|numeric|min:1|max:'.($billing->balance + 500),
             'payment_method' => 'required|in:gcash,maya,bank_transfer',
             'transaction_reference' => 'required|string|max:100',
             'proof_image' => 'required|image|mimes:jpeg,png,jpg|max:4096',
             'notes' => 'nullable|string',
         ]);
 
-        $proofPath = $request->file('proof_image')->store('payments/proofs', 'public');
-        $paymentRef = 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+        $proofPath = $fileStorage->store($request->file('proof_image'), 'payments/proofs');
+        $paymentRef = 'PAY-'.date('Ymd').'-'.strtoupper(Str::random(5));
 
         $payment = Payment::create([
             'payment_reference' => $paymentRef,
@@ -205,7 +206,7 @@ class VendorController extends Controller
             'description' => 'required|string',
         ]);
 
-        $requestCode = 'REQ-' . date('Y') . '-' . strtoupper(Str::random(5));
+        $requestCode = 'REQ-'.date('Y').'-'.strtoupper(Str::random(5));
 
         MaintenanceRequest::create([
             'request_code' => $requestCode,

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basista Market Stall System - Operational Flowchart Preview</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-border: #1f2937;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --emerald: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --slate: #64748b;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .header-info h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .header-info p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-public { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .pill-admin { background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.4); }
+    .pill-tenant { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill-collector { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      background: #1f2937;
+      color: #ffffff;
+      border: 1px solid #374151;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: #374151;
+      border-color: #4b5563;
+    }
+    .btn-primary {
+      background: #059669;
+      border-color: #10b981;
+    }
+    .btn-primary:hover {
+      background: #10b981;
+    }
+
+    .viewer-container {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      overflow: auto;
+      min-height: 540px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #diagram-wrap {
+      transition: transform 0.15s ease-out;
+      transform-origin: center center;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .mermaid {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stage-card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage-card p {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .notification {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #065f46;
+      color: #ecfdf5;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 100;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-info">
+      <h1>Basista Public Market Stall Rental &amp; Payment Monitoring System</h1>
+      <p>Municipality of Basista, Pangasinan &bull; End-to-End Operational Lifecycle Pipeline</p>
+    </div>
+
+    <div class="legend-pills">
+      <span class="pill pill-public">&bull; Public Applicant</span>
+      <span class="pill pill-admin">&bull; MEEDO Admin</span>
+      <span class="pill pill-tenant">&bull; Vendor Tenant</span>
+      <span class="pill pill-collector">&bull; Treasury Cashier</span>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" onclick="zoomIn()" title="Zoom In">&#43; Zoom In</button>
+      <button class="btn" onclick="zoomOut()" title="Zoom Out">&minus; Zoom Out</button>
+      <button class="btn" onclick="resetZoom()" title="Reset Zoom">Reset</button>
+      <button class="btn" onclick="copyMermaidCode()">Copy Mermaid Code</button>
+      <a href="/basista-market-stall-flowchart.drawio" download="basista-market-stall-flowchart.drawio" class="btn btn-primary">
+        &DownArrowBar; Download .drawio File
+      </a>
+    </div>
+  </header>
+
+  <main class="viewer-container">
+    <div id="diagram-wrap">
+      <div class="mermaid">
+flowchart LR
+    classDef public fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
+    classDef admin fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+    classDef tenant fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e
+    classDef collector fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e40af
+    classDef decision fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e
+    classDef alert fill:#fee2e2,stroke:#ef4444,stroke-width:2px,color:#991b1b
+    classDef success fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
+
+    subgraph S1 ["1. Application &amp; Onboarding"]
+        direction TB
+        P1["Citizen Visits Public Portal"]:::public
+        P2["Browse Stalls &amp; Interactive 2D Map"]:::public
+        P3["Fill Form &amp; Upload Requirements"]:::public
+        P4["Generated Ref: APP-2026-XXXXX"]:::success
+        P5["Live Milestone Status Tracker"]:::public
+        P1 --> P2 --> P3 --> P4 --> P5
+    end
+
+    subgraph S2 ["2. MEEDO Review &amp; Contract"]
+        direction TB
+        A1["Receive in Admin Inbox"]:::admin
+        A2{"Review Credentials"}:::decision
+        A3["Reject &amp; Log Reason"]:::alert
+        A4["Draft Lease Contract"]:::admin
+        A5["Mark Stall 'Occupied'"]:::admin
+        A6["Provision Tenant Account"]:::tenant
+        A1 --> A2
+        A2 -- Approved --> A4 --> A5 --> A6
+        A2 -- Rejected --> A3
+    end
+
+    subgraph S3 ["3. Monthly Assessment"]
+        direction TB
+        B1["Run Batch Billing Engine"]:::admin
+        B2["Statement of Account &amp; SMS Alert"]:::tenant
+        B3{"Is Bill Overdue?"}:::decision
+        B4["Add 25% Surcharge Notice"]:::alert
+        B5["Select Settlement Channel"]:::tenant
+        B1 --> B2 --> B3
+        B3 -- On Time --> B5
+        B3 -- Overdue --> B4 --> B5
+    end
+
+    subgraph S4 ["4. Payment Channels"]
+        direction TB
+        PAY1["Option A: Treasury OTC Cash POS"]:::collector
+        PAY2["Option B: GCash/Maya Transfer"]:::tenant
+        PAY3["Proof Image Queue &amp; Zoom Lightbox"]:::collector
+        PAY4{"Amount &amp; Ref Match?"}:::decision
+        PAY5["Reject &amp; Request Re-upload"]:::alert
+        PAY2 --> PAY3 --> PAY4
+        PAY4 -- Mismatch --> PAY5
+    end
+
+    subgraph S5 ["5. Receipt &amp; Audit"]
+        direction TB
+        R1["Issue Official Receipt OR Number"]:::success
+        R2["Print: 58mm Thermal or Letter A4"]:::collector
+        R3["Vendor Digital Ledger Archive"]:::tenant
+        R4["Daily Treasury Cash Remittance"]:::collector
+        R5["COA &amp; Financial Audit Reports"]:::admin
+        R1 --> R2 --> R3 --> R4 --> R5
+    end
+
+    %% Cross-stage transitions
+    P4 ==> A1
+    A3 -. Notify Status .-> P5
+    PAY5 -. Correction SMS .-> PAY2
+    A6 ==> B1
+    B5 --> PAY1
+    B5 --> PAY2
+    PAY1 ==> R1
+    PAY4 -- Valid Match ==> R1
+      </div>
+    </div>
+  </main>
+
+  <section class="stages-grid">
+    <div class="stage-card">
+      <h3 style="color: #34d399;">Stage 1: Application</h3>
+      <p>Public citizens browse available stalls through interactive 2D section floor plans, upload government IDs, clearances, and business credentials, and receive an instant reference tracking code (APP-2026-XXXXX).</p>
+    </div>
+    <div class="stage-card">
+      <h3 style="color: #cbd5e1;">Stage 2: Review &amp; Lease</h3>
+      <p>MEEDO administrators inspect applications, approve credentials or reject with clear feedback, generate lease agreements with security deposits, mark stalls occupied, and provision vendor tenant accounts.</p>
+    </div>
+    <div class="stage-card">
+      <h3 style="color: #fbbf24;">Stage 3: Monthly Billing</h3>
+      <p>Automated billing calculation for base rental plus metered electricity and water utilities. Statement of Accounts dispatched with SMS alerts. Automated 25% statutory penalty surcharge on overdue accounts.</p>
+    </div>
+    <div class="stage-card">
+      <h3 style="color: #60a5fa;">Stage 4: Settlement</h3>
+      <p>Tenants choose between in-person cash payment at the Treasury Cashier counter or online GCash/Maya upload. Collectors inspect digital payment screenshots in a side-by-side verification lightbox.</p>
+    </div>
+    <div class="stage-card">
+      <h3 style="color: #34d399;">Stage 5: Official Receipt</h3>
+      <p>Instant Official Receipt (O.R.) generation with sequential audit numbering. One-click printing to 58mm Bluetooth thermal mobile receipts or letter/A4 vouchers, real-time ledger archival, and daily remittance journals.</p>
+    </div>
+  </section>
+
+  <div id="toast" class="notification">Mermaid code copied to clipboard!</div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      flowchart: {
+        curve: 'basis',
+        nodeSpacing: 40,
+        rankSpacing: 50,
+        useMaxWidth: false
+      }
+    });
+
+    let currentScale = 1;
+    const diagramWrap = document.getElementById('diagram-wrap');
+
+    function zoomIn() {
+      currentScale += 0.15;
+      diagramWrap.style.transform = `scale(${currentScale})`;
+    }
+
+    function zoomOut() {
+      if (currentScale > 0.4) {
+        currentScale -= 0.15;
+        diagramWrap.style.transform = `scale(${currentScale})`;
+      }
+    }
+
+    function resetZoom() {
+      currentScale = 1;
+      diagramWrap.style.transform = 'scale(1)';
+    }
+
+    const rawMermaid = `flowchart LR
+    classDef public fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
+    classDef admin fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+    classDef tenant fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e
+    classDef collector fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e40af
+    classDef decision fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e
+    classDef alert fill:#fee2e2,stroke:#ef4444,stroke-width:2px,color:#991b1b
+    classDef success fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
+
+    subgraph S1 ["1. Application & Onboarding"]
+        direction TB
+        P1["Citizen Visits Public Portal"]:::public
+        P2["Browse Stalls & Interactive 2D Map"]:::public
+        P3["Fill Form & Upload Requirements"]:::public
+        P4["Generated Ref: APP-2026-XXXXX"]:::success
+        P5["Live Milestone Status Tracker"]:::public
+        P1 --> P2 --> P3 --> P4 --> P5
+    end
+
+    subgraph S2 ["2. MEEDO Review & Contract"]
+        direction TB
+        A1["Receive in Admin Inbox"]:::admin
+        A2{"Review Credentials"}:::decision
+        A3["Reject & Log Reason"]:::alert
+        A4["Draft Lease Contract"]:::admin
+        A5["Mark Stall 'Occupied'"]:::admin
+        A6["Provision Tenant Account"]:::tenant
+        A1 --> A2
+        A2 -- Approved --> A4 --> A5 --> A6
+        A2 -- Rejected --> A3
+    end
+
+    subgraph S3 ["3. Monthly Assessment"]
+        direction TB
+        B1["Run Batch Billing Engine"]:::admin
+        B2["Statement of Account & SMS Alert"]:::tenant
+        B3{"Is Bill Overdue?"}:::decision
+        B4["Add 25% Surcharge Notice"]:::alert
+        B5["Select Settlement Channel"]:::tenant
+        B1 --> B2 --> B3
+        B3 -- On Time --> B5
+        B3 -- Overdue --> B4 --> B5
+    end
+
+    subgraph S4 ["4. Payment Channels"]
+        direction TB
+        PAY1["Option A: Treasury OTC Cash POS"]:::collector
+        PAY2["Option B: GCash/Maya Transfer"]:::tenant
+        PAY3["Proof Image Queue & Zoom Lightbox"]:::collector
+        PAY4{"Amount & Ref Match?"}:::decision
+        PAY5["Reject & Request Re-upload"]:::alert
+        PAY2 --> PAY3 --> PAY4
+        PAY4 -- Mismatch --> PAY5
+    end
+
+    subgraph S5 ["5. Receipt & Audit"]
+        direction TB
+        R1["Issue Official Receipt OR Number"]:::success
+        R2["Print: 58mm Thermal or Letter A4"]:::collector
+        R3["Vendor Digital Ledger Archive"]:::tenant
+        R4["Daily Treasury Cash Remittance"]:::collector
+        R5["COA & Financial Audit Reports"]:::admin
+        R1 --> R2 --> R3 --> R4 --> R5
+    end
+
+    %% Cross-stage transitions
+    P4 ==> A1
+    A3 -. Notify Status .-> P5
+    PAY5 -. Correction SMS .-> PAY2
+    A6 ==> B1
+    B5 --> PAY1
+    B5 --> PAY2
+    PAY1 ==> R1
+    PAY4 -- Valid Match ==> R1`;
+
+    function copyMermaidCode() {
+      navigator.clipboard.writeText(rawMermaid).then(() => {
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => {
+          toast.style.display = 'none';
+        }, 3000);
+      });
+    }
+  </script>
+</body>
+</html>
