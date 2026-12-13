@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import Lenis from 'lenis';
+import { AnimatePresence, motion } from 'motion/react';
 import {
     ArrowUp,
     Clock,
@@ -41,19 +42,60 @@ export default function PublicLayout({ children }) {
     const [showBackToTop, setShowBackToTop] = useState(false);
     const { resolvedTheme, setTheme } = useTheme();
     const prefersReducedMotion = useReducedMotion();
-    const { scrollYProgress } = useScroll();
-    const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 28, restDelta: 0.001 });
+    const lenisRef = useRef(null);
+    const progressRef = useRef(null);
 
+    // Mount Lenis smooth inertial scrolling with lenis.dev exponential momentum curve
     useEffect(() => {
+        if (prefersReducedMotion || typeof window === 'undefined') {
+            return undefined;
+        }
+
+        const lenis = new Lenis({
+            autoRaf: true,
+            duration: 1.35,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            wheelMultiplier: 1.0,
+            touchMultiplier: 1.5,
+        });
+        lenisRef.current = lenis;
+
+        return () => {
+            lenis.destroy();
+            lenisRef.current = null;
+        };
+    }, [prefersReducedMotion]);
+
+    // Reset scroll position on Inertia route changes
+    useEffect(() => {
+        setMobileMenuOpen(false);
+        if (lenisRef.current) {
+            lenisRef.current.scrollTo(0, { immediate: true });
+        }
+    }, [url]);
+
+    // Header elevation, back-to-top visibility, and scroll-progress fallback for browsers without CSS scroll()
+    useEffect(() => {
+        const supportsCssScrollTimeline =
+            typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()');
+
         const onScroll = () => {
             const y = window.scrollY;
-            setScrolled(y > 12);
-            setShowBackToTop(y > 380);
+            setScrolled(y > 16);
+            setShowBackToTop(y > 420);
+
+            if (!supportsCssScrollTimeline && !prefersReducedMotion && progressRef.current) {
+                const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+                const ratio = scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0;
+                progressRef.current.style.transform = `scaleX(${ratio})`;
+            }
         };
+
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
-    }, []);
+    }, [prefersReducedMotion]);
 
     const isActive = (href) => (href === '/' ? url === '/' : url.startsWith(href));
 
@@ -63,10 +105,6 @@ export default function PublicLayout({ children }) {
             : auth?.user?.role === 'collector'
               ? '/collector/dashboard'
               : '/vendor/dashboard';
-
-    useEffect(() => {
-        setMobileMenuOpen(false);
-    }, [url]);
 
     useEffect(() => {
         if (!mobileMenuOpen) {
@@ -81,6 +119,14 @@ export default function PublicLayout({ children }) {
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [mobileMenuOpen]);
 
+    const handleScrollToTop = () => {
+        if (lenisRef.current && !prefersReducedMotion) {
+            lenisRef.current.scrollTo(0, { duration: 1.1 });
+            return;
+        }
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    };
+
     return (
         <div className="flex min-h-screen flex-col bg-background text-foreground antialiased">
             <a
@@ -89,34 +135,34 @@ export default function PublicLayout({ children }) {
                 Skip to content
             </a>
 
-            {/* Municipal Utility Strip */}
-            <div className="border-b border-primary-800/70 bg-primary-900 px-4 py-2 text-caption text-primary-100/90">
+            {/* Editorial Municipal Utility Bar */}
+            <div className="border-b border-white/10 bg-[#090c0a] px-4 py-2 text-[11px] font-medium tracking-wide text-white/75">
                 <Container className="flex flex-col items-center justify-between gap-1 sm:flex-row">
-                    <p className="flex items-center gap-2">
-                        <span className="size-2 rounded-full bg-accent-400" aria-hidden="true" />
+                    <p className="flex items-center gap-2 font-mono uppercase">
+                        <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                         <span className="font-semibold text-white">Republic of the Philippines</span>
-                        <span className="text-primary-300/60" aria-hidden="true">|</span>
+                        <span className="text-white/30" aria-hidden="true">/</span>
                         <span>Municipality of Basista, Pangasinan</span>
                     </p>
-                    <p className="hidden text-[11px] text-primary-200/90 sm:block">
-                        Municipal Economic Enterprise Development Office (MEEDO) &middot; Open Daily 4:00 AM – 7:00 PM
+                    <p className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-white/60 sm:block">
+                        MEEDO &middot; Open Daily 04:00 – 19:00
                     </p>
                 </Container>
             </div>
 
-            {/* Sticky Navigation Bar with scrolled glass & shadow transition */}
+            {/* Sticky Architectural Glass Navigation Bar */}
             <header
                 className={cn(
-                    'sticky top-0 z-40 border-b backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-300 ease-out',
+                    'sticky top-0 z-40 border-b backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 ease-out',
                     scrolled
-                        ? 'border-border bg-surface/98 shadow-[0_4px_18px_rgba(28,26,22,0.08)]'
-                        : 'border-border/80 bg-surface/90 shadow-none',
+                        ? 'border-border bg-surface/92 shadow-[0_8px_30px_rgba(9,12,10,0.08)]'
+                        : 'border-border/60 bg-surface/80 shadow-none',
                 )}>
                 {!prefersReducedMotion && (
-                    <motion.div
-                        style={{ scaleX }}
+                    <div
+                        ref={progressRef}
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2.5px] origin-left bg-gradient-to-r from-primary-700 via-palengke-yellow to-palengke-terracotta"
+                        className="editorial-scroll-progress pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-gradient-to-r from-emerald-500 via-palengke-yellow to-palengke-terracotta"
                     />
                 )}
                 <Container>
@@ -125,12 +171,17 @@ export default function PublicLayout({ children }) {
                             href="/"
                             className="group flex items-center gap-3 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
                             <BasistaSeal size="md" className="transition-transform duration-300 ease-out group-hover:scale-105" />
-                            <span className="font-display text-body-lg font-bold tracking-tight text-foreground">
-                                Basista Public Market
-                            </span>
+                            <div className="leading-tight">
+                                <span className="block font-display text-body font-extrabold tracking-tight text-foreground">
+                                    Basista Market
+                                </span>
+                                <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                                    Stall Rental Portal
+                                </span>
+                            </div>
                         </Link>
 
-                        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+                        <nav className="hidden items-center gap-1 rounded-full border border-border/80 bg-surface-muted/60 p-1 md:flex" aria-label="Primary">
                             {NAV_LINKS.map((link) => {
                                 const active = isActive(link.href);
                                 return (
@@ -139,11 +190,10 @@ export default function PublicLayout({ children }) {
                                         href={link.href}
                                         aria-current={active ? 'page' : undefined}
                                         className={cn(
-                                            'relative rounded-control px-3.5 py-2 text-body-sm font-semibold transition-colors duration-250 ease-out',
-                                            'after:absolute after:bottom-0.5 after:left-1/2 after:h-[3px] after:-translate-x-1/2 after:rounded-full after:bg-palengke-terracotta after:transition-[width] after:duration-250 after:ease-out after:content-[""]',
+                                            'rounded-full px-4 py-1.5 text-body-sm font-semibold transition-colors duration-200 ease-out',
                                             active
-                                                ? 'bg-primary-soft text-primary-soft-foreground after:w-7'
-                                                : 'text-muted-foreground hover:bg-surface-muted hover:text-foreground after:w-0 hover:after:w-7',
+                                                ? 'bg-[#090c0a] text-white shadow-xs dark:bg-emerald-500 dark:text-[#090c0a]'
+                                                : 'text-muted-foreground hover:text-foreground',
                                         )}>
                                         {link.label}
                                     </Link>
@@ -156,7 +206,7 @@ export default function PublicLayout({ children }) {
                                 type="button"
                                 onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
                                 aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                                className="grid size-10 place-items-center rounded-control border border-border bg-surface text-muted-foreground transition hover:bg-surface-muted hover:text-foreground">
+                                className="grid size-10 place-items-center rounded-full border border-border bg-surface text-muted-foreground transition hover:bg-surface-muted hover:text-foreground">
                                 {resolvedTheme === 'dark' ? (
                                     <Sun className="size-4" aria-hidden="true" />
                                 ) : (
@@ -180,7 +230,7 @@ export default function PublicLayout({ children }) {
                                 type="button"
                                 onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
                                 aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                                className="grid size-10 place-items-center rounded-control border border-border bg-surface text-muted-foreground transition hover:bg-surface-muted hover:text-foreground">
+                                className="grid size-10 place-items-center rounded-full border border-border bg-surface text-muted-foreground transition hover:bg-surface-muted hover:text-foreground">
                                 {resolvedTheme === 'dark' ? (
                                     <Sun className="size-4" aria-hidden="true" />
                                 ) : (
@@ -194,7 +244,7 @@ export default function PublicLayout({ children }) {
                                 aria-label="Toggle navigation menu"
                                 aria-expanded={mobileMenuOpen}
                                 aria-controls="mobile-nav"
-                                className="grid size-10 place-items-center rounded-control border border-border bg-surface text-foreground transition hover:bg-surface-muted">
+                                className="grid size-10 place-items-center rounded-full border border-border bg-surface text-foreground transition hover:bg-surface-muted">
                                 {mobileMenuOpen ? (
                                     <X className="size-5" aria-hidden="true" />
                                 ) : (
@@ -274,48 +324,48 @@ export default function PublicLayout({ children }) {
                 {children}
             </motion.main>
 
-            {/* Warm Heritage Municipal Footer */}
-            <footer className="mt-16 border-t border-primary-800 bg-primary-950 text-primary-100/80">
-                <Container className="py-12">
-                    <div className="grid gap-8 md:grid-cols-4">
-                        <div className="space-y-3">
+            {/* Editorial Obsidian Municipal Footer */}
+            <footer className="border-t border-white/10 bg-[#090c0a] text-white/75">
+                <Container className="py-14">
+                    <div className="grid gap-10 md:grid-cols-4">
+                        <div className="space-y-4">
                             <div className="flex items-center gap-3 font-display text-body font-bold text-white">
                                 <BasistaSeal size="sm" />
                                 <div className="leading-tight">
                                     <div>Basista Public Market</div>
-                                    <div className="text-[11px] font-medium text-palengke-yellow">
+                                    <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-palengke-yellow">
                                         Province of Pangasinan
                                     </div>
                                 </div>
                             </div>
-                            <p className="text-body-sm leading-relaxed text-primary-100/75">
+                            <p className="text-body-sm leading-relaxed text-white/60">
                                 Municipal Economic Enterprise Development Office (MEEDO), Local Government Unit of Basista,
                                 Pangasinan.
                             </p>
                         </div>
 
                         <div>
-                            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-200">
-                                Portal services
+                            <h2 className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+                                01 // Portal Services
                             </h2>
-                            <ul className="space-y-2 text-body-sm">
+                            <ul className="space-y-2.5 text-body-sm">
                                 <li>
-                                    <Link href="/stalls" className="transition hover:text-accent-300">
+                                    <Link href="/stalls" className="transition hover:text-white">
                                         Market stall directory
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/apply" className="transition hover:text-accent-300">
+                                    <Link href="/apply" className="transition hover:text-white">
                                         Stall rental application
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/track" className="transition hover:text-accent-300">
+                                    <Link href="/track" className="transition hover:text-white">
                                         Application tracker
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/login" className="transition hover:text-accent-300">
+                                    <Link href="/login" className="transition hover:text-white">
                                         Tenant &amp; collector portal
                                     </Link>
                                 </li>
@@ -323,12 +373,12 @@ export default function PublicLayout({ children }) {
                         </div>
 
                         <div>
-                            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-200">
-                                Market sections
+                            <h2 className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+                                02 // Trade Zones
                             </h2>
-                            <ul className="space-y-2 text-body-sm">
+                            <ul className="space-y-2.5 text-body-sm">
                                 {FOOTER_SECTIONS.map((sec) => (
-                                    <li key={sec.label} className="flex items-center gap-2">
+                                    <li key={sec.label} className="flex items-center gap-2.5">
                                         <span className={cn('size-2 shrink-0 rounded-full', sec.dot)} aria-hidden="true" />
                                         <span>
                                             <span className="font-medium text-white">{sec.label}:</span> {sec.desc}
@@ -339,31 +389,31 @@ export default function PublicLayout({ children }) {
                         </div>
 
                         <div>
-                            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-200">
-                                Municipal support
+                            <h2 className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+                                03 // Municipal Support
                             </h2>
-                            <ul className="space-y-2.5 text-body-sm text-primary-100/90">
-                                <li className="flex items-start gap-2">
-                                    <MapPin className="mt-0.5 size-4 shrink-0 text-accent-400" aria-hidden="true" />
+                            <ul className="space-y-2.5 text-body-sm text-white/80">
+                                <li className="flex items-start gap-2.5">
+                                    <MapPin className="mt-0.5 size-4 shrink-0 text-palengke-yellow" aria-hidden="true" />
                                     <span>Poblacion, Basista, Pangasinan</span>
                                 </li>
-                                <li className="flex items-start gap-2">
-                                    <Phone className="mt-0.5 size-4 shrink-0 text-accent-400" aria-hidden="true" />
+                                <li className="flex items-start gap-2.5">
+                                    <Phone className="mt-0.5 size-4 shrink-0 text-palengke-yellow" aria-hidden="true" />
                                     <span>(075) 522-0000</span>
                                 </li>
-                                <li className="flex items-start gap-2">
-                                    <Clock className="mt-0.5 size-4 shrink-0 text-accent-400" aria-hidden="true" />
+                                <li className="flex items-start gap-2.5">
+                                    <Clock className="mt-0.5 size-4 shrink-0 text-palengke-yellow" aria-hidden="true" />
                                     <span>Daily, 4:00 AM – 7:00 PM</span>
                                 </li>
                             </ul>
                         </div>
                     </div>
 
-                    <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-primary-800/80 pt-6 text-caption text-primary-200/70 sm:flex-row">
-                        <p>&copy; {new Date().getFullYear()} Municipal Government of Basista, Pangasinan. All rights reserved.</p>
+                    <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 font-mono text-[11px] uppercase tracking-wider text-white/45 sm:flex-row">
+                        <p>&copy; {new Date().getFullYear()} LGU Basista, Pangasinan. All rights reserved.</p>
                         <p className="flex flex-wrap items-center gap-3">
-                            <span>Republic Act 7160</span>
-                            <span aria-hidden="true">&middot;</span>
+                            <span>RA 7160</span>
+                            <span aria-hidden="true">/</span>
                             <span>Basista Municipal Revenue Code</span>
                         </p>
                     </div>
@@ -378,9 +428,9 @@ export default function PublicLayout({ children }) {
                         initial={{ opacity: 0, scale: 0.85, y: 12 }}
                         animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
                         exit={{ opacity: 0, scale: 0.85, y: 12, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
-                        onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })}
+                        onClick={handleScrollToTop}
                         aria-label="Scroll back to top"
-                        className="fixed right-5 bottom-5 z-40 grid size-12 place-items-center rounded-full bg-palengke-terracotta text-white shadow-[0_8px_24px_rgba(200,75,40,0.4)] transition duration-300 ease-out hover:-translate-y-1 hover:bg-accent-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                        className="fixed right-5 bottom-5 z-40 grid size-12 place-items-center rounded-full border border-white/15 bg-[#090c0a] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition duration-300 ease-out hover:-translate-y-1 hover:border-emerald-400 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                         <ArrowUp className="size-5" aria-hidden="true" />
                     </motion.button>
                 )}

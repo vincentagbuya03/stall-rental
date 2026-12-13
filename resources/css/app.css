@@ -368,17 +368,13 @@
         color: var(--foreground);
         font-family: var(--font-sans);
         -webkit-text-size-adjust: 100%;
-
-        @media (prefers-reduced-motion: no-preference) {
-            scroll-behavior: smooth;
-        }
     }
 
     body {
         letter-spacing: 0;
         text-rendering: optimizeLegibility;
         font-feature-settings: 'cv11', 'ss01';
-        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     h1,
@@ -589,6 +585,116 @@ dialog::backdrop {
 
 @media (prefers-reduced-motion: reduce) {
     .palengke-marquee-track {
-        animation: palengke-marquee 90s linear infinite !important;
+        animation: none;
+    }
+}
+
+/* ===================================================================== */
+/* Lenis Smooth Scroll & Modern Editorial Scroll-Driven Animations       */
+/* ===================================================================== */
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+/* Subtle architectural grid texture for editorial dark sections */
+.editorial-grid-bg {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+}
+
+/* Editorial dark marquee edge fades */
+.editorial-marquee-mask {
+    position: relative;
+    overflow: hidden;
+}
+
+.editorial-marquee-mask::before,
+.editorial-marquee-mask::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 4rem;
+    pointer-events: none;
+}
+
+.editorial-marquee-mask::before {
+    left: 0;
+    background: linear-gradient(to right, #090c0a, transparent);
+}
+
+.editorial-marquee-mask::after {
+    right: 0;
+    background: linear-gradient(to left, #090c0a, transparent);
+}
+
+/* Native CSS Scroll-Driven Progress Indicator (compositor-only scaleX) */
+@keyframes editorial-scroll-progress-grow {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.editorial-scroll-progress {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+        .editorial-scroll-progress {
+            animation: editorial-scroll-progress-grow auto linear;
+            animation-timeline: scroll(root block);
+        }
+    }
+}
+
+/* Native CSS Scroll-Driven Parallax (compositor-only translateY) */
+@keyframes editorial-hero-parallax {
+    from {
+        transform: translateY(-4%) scale(1.08);
+    }
+
+    to {
+        transform: translateY(8%) scale(1.08);
+    }
+}
+
+.editorial-parallax-wrap {
+    overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        .editorial-parallax-wrap {
+            view-timeline: --editorial-parallax block;
+        }
+
+        .editorial-parallax-media {
+            animation: editorial-hero-parallax linear both;
+            animation-timeline: --editorial-parallax;
+            animation-range: entry 0% exit 100%;
+            will-change: transform;
+        }
     }
 }
