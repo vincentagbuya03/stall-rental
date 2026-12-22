@@ -700,7 +700,7 @@
         <!-- ===================================================== -->
 
         <!-- 1. MARKET_SECTION (1) contains (0..*) STALL -->
-        <mxCell id="rel_ms_stall" value="contains" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.38;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_market_section" target="tbl_stall">
+        <mxCell id="rel_ms_stall" value="contains" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.38;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_market_section" target="tbl_stall">
           <mxGeometry y="14" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
         </mxCell>
         <mxCell id="m_ms_1" value="&lt;b&gt;1&lt;/b&gt;" style="text;html=1;align=center;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
@@ -722,7 +722,7 @@
         </mxCell>
 
         <!-- 3. STALL (1) leased via (0..*) LEASE_CONTRACT -->
-        <mxCell id="rel_stall_lease" value="leased via" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_stall" target="tbl_lease_contract">
+        <mxCell id="rel_stall_lease" value="leased via" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_stall" target="tbl_lease_contract">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="m_sl_1" value="&lt;b&gt;1&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
@@ -733,7 +733,7 @@
         </mxCell>
 
         <!-- 4. STALL (1) has (0..*) MAINTENANCE_REQUEST -->
-        <mxCell id="rel_stall_maint" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_stall" target="tbl_maintenance">
+        <mxCell id="rel_stall_maint" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_stall" target="tbl_maintenance">
           <mxGeometry y="14" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
         </mxCell>
         <mxCell id="m_sm_1" value="&lt;b&gt;1&lt;/b&gt;" style="text;html=1;align=center;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
@@ -755,7 +755,7 @@
         </mxCell>
 
         <!-- 6. LEASE_CONTRACT (1) generates (0..*) BILLING -->
-        <mxCell id="rel_lease_bill" value="generates" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_lease_contract" target="tbl_billing">
+        <mxCell id="rel_lease_bill" value="generates" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_lease_contract" target="tbl_billing">
           <mxGeometry y="14" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
         </mxCell>
         <mxCell id="m_lb_1" value="&lt;b&gt;1&lt;/b&gt;" style="text;html=1;align=center;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
@@ -766,7 +766,7 @@
         </mxCell>
 
         <!-- 7. BILLING (1) settled by (0..*) PAYMENT -->
-        <mxCell id="rel_bill_pay" value="settled by" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_billing" target="tbl_payment">
+        <mxCell id="rel_bill_pay" value="settled by" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_billing" target="tbl_payment">
           <mxGeometry y="14" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>
         </mxCell>
         <mxCell id="m_bp_1" value="&lt;b&gt;1&lt;/b&gt;" style="text;html=1;align=center;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
@@ -793,7 +793,7 @@
         </mxCell>
 
         <!-- 9. USER (1) holds (0..*) LEASE_CONTRACT -->
-        <mxCell id="rel_user_lease" value="holds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_lease_contract">
+        <mxCell id="rel_user_lease" value="holds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_lease_contract">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="m_ul_1" value="&lt;b&gt;1&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Georgia;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
@@ -831,7 +831,7 @@
         </mxCell>
 
         <!-- 12. USER (1) billed in (0..*) BILLING -->
-        <mxCell id="rel_user_bill" value="billed in" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_billing">
+        <mxCell id="rel_user_bill" value="billed in" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_billing">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="980" y="823"/>
@@ -846,7 +846,7 @@
         </mxCell>
 
         <!-- 13. USER (1) makes (0..*) PAYMENT -->
-        <mxCell id="rel_user_pay" value="makes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.65;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_payment">
+        <mxCell id="rel_user_pay" value="makes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=1;exitY=0.65;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_payment">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1380" y="909"/>
@@ -861,7 +861,7 @@
         </mxCell>
 
         <!-- 14. USER (1) receives (0..*) NOTICE -->
-        <mxCell id="rel_user_notice" value="receives" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERoneToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_notice">
+        <mxCell id="rel_user_notice" value="receives" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontFamily=Georgia;fontSize=11;fontColor=#000000;labelBackgroundColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_user" target="tbl_notice">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="580" y="1025"/>

@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CollectorController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\XenditPaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +22,7 @@ Route::get('/apply', [PublicController::class, 'showApply'])->name('public.apply
 Route::post('/apply', [PublicController::class, 'submitApply'])->name('public.apply.submit');
 Route::get('/apply/success/{reference}', [PublicController::class, 'applySuccess'])->name('public.apply.success');
 Route::get('/track', [PublicController::class, 'trackApplication'])->name('public.track');
+Route::get('/terms', [PublicController::class, 'terms'])->name('public.terms');
 
 if (! app()->isProduction()) {
     Route::inertia('/design-system', 'Dev/DesignSystem')->name('dev.design-system');
@@ -111,9 +113,15 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('/billings/{id}/statement', [VendorController::class, 'showBillingStatement'])->name('billing.statement');
     Route::get('/billings/{id}/pay', [VendorController::class, 'submitPaymentForm'])->name('payment.form');
     Route::post('/billings/{id}/pay', [VendorController::class, 'storePaymentSubmission'])->name('payment.submit');
+    Route::post('/billings/{id}/pay/xendit', [XenditPaymentController::class, 'checkout'])->name('payment.xendit.checkout');
+    Route::get('/xendit/payments/{payment}/success', [XenditPaymentController::class, 'handleSuccess'])->name('payment.xendit.success');
+    Route::get('/xendit/payments/{payment}/failure', [XenditPaymentController::class, 'handleFailure'])->name('payment.xendit.failure');
     Route::get('/payments', [VendorController::class, 'paymentHistory'])->name('payments');
     Route::get('/notices', [VendorController::class, 'myNotices'])->name('notices');
     Route::post('/notices/{id}/acknowledge', [VendorController::class, 'acknowledgeNotice'])->name('notices.acknowledge');
     Route::get('/maintenance', [VendorController::class, 'maintenance'])->name('maintenance');
     Route::post('/maintenance', [VendorController::class, 'storeMaintenance'])->name('maintenance.store');
 });
+
+// Xendit Payment Webhook (CSRF-exempt)
+Route::post('/webhooks/xendit', [XenditPaymentController::class, 'webhook'])->name('webhooks.xendit');

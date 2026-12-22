@@ -698,3 +698,20 @@ html.lenis body {
         }
     }
 }
+
+/* Native CSS Scrollspy for long-form legal & policy navigation (with IntersectionObserver fallback) */
+.terms-toc {
+    scroll-target-group: auto;
+}
+
+.terms-toc a:is(:target-current, .target-current) {
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+    border-left-color: var(--primary);
+    font-weight: 700;
+}
+
+.terms-toc a:is(:target-current, .target-current) .terms-toc-dot {
+    background-color: var(--primary);
+    transform: scale(1.25);
+}

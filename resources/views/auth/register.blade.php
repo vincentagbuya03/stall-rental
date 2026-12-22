@@ -100,6 +100,21 @@
                     </div>
                 </div>
 
+                <div class="pt-1">
+                    <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-slate-700">
+                        <input type="checkbox" id="terms" name="terms" value="1" {{ old('terms') ? 'checked' : '' }} required
+                               class="mt-0.5 size-4 shrink-0 rounded border-emerald-400 accent-emerald-600">
+                        <label for="terms" class="cursor-pointer leading-relaxed">
+                            I have read and agree to the
+                            <a href="{{ route('public.terms') }}" target="_blank" rel="noopener noreferrer"
+                               class="font-bold text-emerald-700 underline underline-offset-2 hover:text-emerald-800">
+                                Terms and Conditions
+                            </a>
+                            and the Basista Municipal Revenue Code governing market stall tenancy and portal use. *
+                        </label>
+                    </div>
+                </div>
+
                 <div class="pt-2">
                     <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
                         <i class="fa-solid fa-check"></i>

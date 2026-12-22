@@ -10,6 +10,7 @@ use App\Models\Notice;
 use App\Models\Payment;
 use App\Models\Stall;
 use App\Services\FileStorageService;
+use App\Services\XenditService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -101,7 +102,7 @@ class VendorController extends Controller
         return view('vendor.billing_statement', compact('billing'));
     }
 
-    public function submitPaymentForm($billingId)
+    public function submitPaymentForm($billingId, XenditService $xendit)
     {
         $user = auth()->user();
         $billing = Billing::with('stall.section')
@@ -112,7 +113,9 @@ class VendorController extends Controller
             return redirect()->route('vendor.billings')->with('info', 'This bill has already been paid in full.');
         }
 
-        return view('vendor.submit_payment', compact('billing'));
+        $xenditEnabled = $xendit->isConfigured();
+
+        return view('vendor.submit_payment', compact('billing', 'xenditEnabled'));
     }
 
     public function storePaymentSubmission(Request $request, $billingId, FileStorageService $fileStorage)

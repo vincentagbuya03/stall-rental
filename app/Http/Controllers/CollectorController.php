@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Billing;
 use App\Models\Payment;
-use App\Models\User;
-use App\Models\Stall;
-use App\Models\ActivityLog;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class CollectorController extends Controller
 {
@@ -73,9 +71,9 @@ class CollectorController extends Controller
         ]);
 
         $billing = Billing::findOrFail($validated['billing_id']);
-        $amount = (float)$validated['amount_paid'];
+        $amount = (float) $validated['amount_paid'];
 
-        $paymentRef = 'PAY-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
+        $paymentRef = 'PAY-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -5));
 
         $payment = Payment::create([
             'payment_reference' => $paymentRef,
@@ -134,7 +132,7 @@ class CollectorController extends Controller
             'official_receipt_no' => $validated['official_receipt_no'],
             'status' => 'verified',
             'collected_by' => auth()->id(),
-            'notes' => $validated['notes'] ? $payment->notes . " | Verified: " . $validated['notes'] : $payment->notes,
+            'notes' => $validated['notes'] ? $payment->notes.' | Verified: '.$validated['notes'] : $payment->notes,
         ]);
 
         $newPaidAmount = $billing->paid_amount + $amount;
@@ -161,12 +159,12 @@ class CollectorController extends Controller
         $payment->update([
             'status' => 'rejected',
             'collected_by' => auth()->id(),
-            'notes' => ($payment->notes ? $payment->notes . " | " : "") . "Rejected: " . $reason,
+            'notes' => ($payment->notes ? $payment->notes.' | ' : '').'Rejected: '.$reason,
         ]);
 
         ActivityLog::log('PAYMENT_REJECTED', "Online payment {$payment->payment_reference} rejected: {$reason}");
 
-        return back()->with('error', "Payment marked as rejected.");
+        return back()->with('error', 'Payment marked as rejected.');
     }
 
     public function dailyJournal(Request $request)
@@ -178,7 +176,7 @@ class CollectorController extends Controller
             ->get();
 
         $totalCash = $payments->where('payment_method', 'cash')->sum('amount_paid');
-        $totalOnline = $payments->whereIn('payment_method', ['gcash', 'maya', 'bank_transfer'])->sum('amount_paid');
+        $totalOnline = $payments->whereIn('payment_method', ['gcash', 'maya', 'bank_transfer', 'xendit'])->sum('amount_paid');
         $grandTotal = $payments->sum('amount_paid');
 
         return view('collector.daily_journal', compact('payments', 'date', 'totalCash', 'totalOnline', 'grandTotal'));
@@ -187,6 +185,7 @@ class CollectorController extends Controller
     public function receipt($id)
     {
         $payment = Payment::with(['vendor', 'billing.stall.section', 'billing.contract', 'collector'])->findOrFail($id);
+
         return view('collector.receipt', compact('payment'));
     }
 }

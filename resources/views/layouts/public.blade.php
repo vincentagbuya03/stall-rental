@@ -250,9 +250,9 @@
                     © {{ date('Y') }} Basista Public Market Administration & MEEDO. All rights reserved.
                 </div>
                 <div class="flex items-center gap-4">
-                    <span>Privacy Policy</span>
+                    <a href="{{ route('public.terms') }}" class="hover:text-emerald-400 transition">Terms &amp; Conditions</a>
                     <span>•</span>
-                    <span>Terms of Lease</span>
+                    <span>RA 7160</span>
                     <span>•</span>
                     <span>Market Code Ordinance</span>
                 </div>

@@ -11,6 +11,7 @@ import {
     Layers,
     LayoutDashboard,
     LogOut,
+    Scale,
     Store,
     Wrench,
 } from 'lucide-react';
@@ -134,6 +135,15 @@ export default function AdminLayout({
 
     const sidebarFooter = (
         <div className="space-y-1.5">
+            <a
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                title={collapsed ? 'Terms & Conditions' : undefined}
+                className="flex items-center gap-2.5 rounded-control px-3 py-2 text-caption font-medium text-muted-foreground transition hover:bg-surface-muted hover:text-foreground">
+                <Scale className="size-4 shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Terms &amp; Conditions</span>}
+            </a>
             <a
                 href="/"
                 target="_blank"

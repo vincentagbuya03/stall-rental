@@ -369,6 +369,11 @@ export default function PublicLayout({ children }) {
                                         Tenant &amp; collector portal
                                     </Link>
                                 </li>
+                                <li>
+                                    <Link href="/terms" className="transition hover:text-white">
+                                        Terms &amp; conditions
+                                    </Link>
+                                </li>
                             </ul>
                         </div>
 
@@ -412,6 +417,10 @@ export default function PublicLayout({ children }) {
                     <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 font-mono text-[11px] uppercase tracking-wider text-white/45 sm:flex-row">
                         <p>&copy; {new Date().getFullYear()} LGU Basista, Pangasinan. All rights reserved.</p>
                         <p className="flex flex-wrap items-center gap-3">
+                            <Link href="/terms" className="text-white/70 transition hover:text-emerald-400">
+                                Terms &amp; Conditions
+                            </Link>
+                            <span aria-hidden="true">/</span>
                             <span>RA 7160</span>
                             <span aria-hidden="true">/</span>
                             <span>Basista Municipal Revenue Code</span>

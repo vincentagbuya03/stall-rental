@@ -354,8 +354,12 @@
                     <strong>Web-based Public Market Stall Rental & Payment Monitoring System</strong>
                     <span class="text-slate-400">| Basista, Pangasinan</span>
                 </div>
-                <div>
-                    Capstone Project • Team A2 (Dumo, Cabuang, Dela Cruz, Flor)
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('public.terms') }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:underline">
+                        Terms &amp; Conditions
+                    </a>
+                    <span class="text-slate-300">•</span>
+                    <span>Capstone Project • Team A2 (Dumo, Cabuang, Dela Cruz, Flor)</span>
                 </div>
             </footer>
         </div>

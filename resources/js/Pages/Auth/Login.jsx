@@ -128,15 +128,24 @@ export default function Login() {
                     </Button>
                 </form>
 
-                <div className="mt-6 border-t border-border pt-5 text-center text-caption text-muted-foreground">
-                    New market vendor?{' '}
-                    <Link href="/register" className="font-semibold text-primary hover:underline">
-                        Register vendor account
-                    </Link>{' '}
-                    or{' '}
-                    <Link href="/apply" className="font-semibold text-accent hover:underline">
-                        Apply for a stall
-                    </Link>
+                <div className="mt-6 border-t border-border pt-5 text-center text-caption text-muted-foreground space-y-2">
+                    <p>
+                        New market vendor?{' '}
+                        <Link href="/register" className="font-semibold text-primary hover:underline">
+                            Register vendor account
+                        </Link>{' '}
+                        or{' '}
+                        <Link href="/apply" className="font-semibold text-accent hover:underline">
+                            Apply for a stall
+                        </Link>
+                    </p>
+                    <p className="text-[11px] text-muted-foreground/85">
+                        By signing in, you agree to the{' '}
+                        <Link href="/terms" className="font-semibold text-foreground/80 underline underline-offset-2 hover:text-primary">
+                            Terms and Conditions
+                        </Link>
+                        .
+                    </p>
                 </div>
             </Card>
         </AuthLayout>

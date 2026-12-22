@@ -453,20 +453,35 @@ export default function Apply({ sections = [], availableStalls = [], selectedSta
                                             </div>
                                         </div>
 
-                                        <div className="flex items-start gap-3 rounded-card border border-primary/25 bg-primary-soft/60 p-4 text-body-sm text-primary-soft-foreground">
-                                            <input
-                                                type="checkbox"
-                                                id="terms"
-                                                checked={data.terms}
-                                                onChange={(e) => setData('terms', e.target.checked)}
-                                                required
-                                                className="mt-1 size-4 rounded border-primary accent-primary"
-                                            />
-                                            <label htmlFor="terms" className="cursor-pointer leading-relaxed">
-                                                I certify that all information supplied above is true and correct. I agree to
-                                                abide by the Market Code Ordinances and sanitation regulations of the
-                                                Municipality of Basista, Pangasinan.
-                                            </label>
+                                        <div className="space-y-2">
+                                            <div className="flex items-start gap-3 rounded-card border border-primary/25 bg-primary-soft/60 p-4 text-body-sm text-primary-soft-foreground">
+                                                <input
+                                                    type="checkbox"
+                                                    id="terms"
+                                                    checked={data.terms}
+                                                    onChange={(e) => setData('terms', e.target.checked)}
+                                                    required
+                                                    className="mt-1 size-4 shrink-0 rounded border-primary accent-primary"
+                                                />
+                                                <label htmlFor="terms" className="cursor-pointer leading-relaxed">
+                                                    I certify that all information supplied above is true and correct. I have read
+                                                    and agree to the{' '}
+                                                    <a
+                                                        href="/terms"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="font-bold text-primary underline decoration-primary/50 underline-offset-2 hover:text-primary-800">
+                                                        Terms and Conditions
+                                                    </a>
+                                                    , Market Code Ordinances, and sanitation regulations of the Municipality of
+                                                    Basista, Pangasinan.
+                                                </label>
+                                            </div>
+                                            {errors.terms && (
+                                                <p className="text-caption font-medium text-danger" role="alert">
+                                                    {errors.terms}
+                                                </p>
+                                            )}
                                         </div>
                                     </motion.fieldset>
                                 )}

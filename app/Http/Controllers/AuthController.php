@@ -35,8 +35,7 @@ class AuthController extends Controller
 
             ActivityLog::log('USER_LOGIN', "User {$user->name} logged in.", $user->id);
 
-            return $this->redirectBasedOnRole($user)
-                ->with('success', "Welcome back, {$user->name}!");
+            return $this->redirectBasedOnRole($user, "Welcome back, {$user->name}!");
         }
 
         return back()->withErrors([
@@ -59,8 +58,7 @@ class AuthController extends Controller
             request()->session()->regenerate();
             ActivityLog::log('QUICK_LOGIN', "Quick login as {$user->name} ({$user->role})", $user->id);
 
-            return $this->redirectBasedOnRole($user)
-                ->with('success', "Logged in as {$user->name} ({$user->role})");
+            return $this->redirectBasedOnRole($user, "Logged in as {$user->name} ({$user->role})");
         }
 
         return redirect()->route('login')->with('error', 'Demo user not found.');
@@ -84,6 +82,9 @@ class AuthController extends Controller
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:255',
             'business_name' => 'nullable|string|max:255',
+            'terms' => 'accepted',
+        ], [
+            'terms.accepted' => 'You must read and agree to the Terms and Conditions before creating a vendor account.',
         ]);
 
         $user = User::create([
@@ -117,14 +118,24 @@ class AuthController extends Controller
         return redirect()->route('login')->with('info', 'You have been logged out successfully.');
     }
 
-    protected function redirectBasedOnRole(User $user)
+    protected function redirectBasedOnRole(User $user, ?string $flashMessage = null)
     {
+        if ($flashMessage !== null) {
+            session()->flash('success', $flashMessage);
+        }
+
         if ($user->isAdmin()) {
             return redirect()->route('admin.dashboard');
-        } elseif ($user->isCollector()) {
-            return redirect()->route('collector.dashboard');
-        } else {
-            return redirect()->route('vendor.dashboard');
         }
+
+        $targetUrl = $user->isCollector()
+            ? route('collector.dashboard')
+            : route('vendor.dashboard');
+
+        if (request()->header('X-Inertia')) {
+            return Inertia::location($targetUrl);
+        }
+
+        return redirect()->to($targetUrl);
     }
 }

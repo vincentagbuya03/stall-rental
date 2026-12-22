@@ -114,6 +114,9 @@ class PublicController extends Controller
             'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:4096',
             'dti_permit' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:4096',
             'id_photo' => 'nullable|image|max:2048',
+            'terms' => 'accepted',
+        ], [
+            'terms.accepted' => 'You must read and agree to the Terms and Conditions and Market Code Ordinances before submitting your application.',
         ]);
 
         $referenceNo = 'APP-'.date('Y').'-'.strtoupper(Str::random(5));
@@ -141,7 +144,7 @@ class PublicController extends Controller
             'business_name' => $validated['business_name'],
             'business_type' => $validated['business_type'],
             'preferred_section_id' => $validated['preferred_section_id'],
-            'preferred_stall_id' => $validated['preferred_stall_id'],
+            'preferred_stall_id' => $validated['preferred_stall_id'] ?? null,
             'valid_id_path' => $validIdPath,
             'barangay_clearance_path' => $clearancePath,
             'dti_permit_path' => $dtiPath,
@@ -177,5 +180,22 @@ class PublicController extends Controller
         }
 
         return Inertia::render('Public/Track', compact('application', 'search'));
+    }
+
+    public function terms()
+    {
+        return Inertia::render('Public/Terms', [
+            'documentMeta' => [
+                'code' => 'MEEDO-TC-2026-01',
+                'version' => '1.0',
+                'effectiveDate' => 'January 1, 2026',
+                'lastUpdated' => now()->format('F j, Y'),
+                'authority' => 'Municipal Economic Enterprise Development Office (MEEDO), LGU Basista, Pangasinan',
+                'legalBasis' => 'Republic Act No. 7160 (Local Government Code of 1991) & Basista Municipal Revenue Code',
+                'contactEmail' => 'meedo@basista.gov.ph',
+                'contactPhone' => '(075) 522-0000',
+                'officeAddress' => 'Basista Public Market Complex, Poblacion, Basista, Pangasinan 2422',
+            ],
+        ]);
     }
 }
