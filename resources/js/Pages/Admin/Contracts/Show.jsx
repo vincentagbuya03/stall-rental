@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { ArrowLeft, Ban, Printer } from 'lucide-react';
+import { ArrowLeft, Ban, Printer, RefreshCw } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
-import { Badge, BasistaSeal, Button, Card, Input, Modal } from '../../../Components/ui';
+import { Alert, Badge, BasistaSeal, Button, Card, Input, Modal } from '../../../Components/ui';
 import { peso } from '../../../lib/status';
 
 function formatLongDate(value) {
@@ -32,8 +32,30 @@ function formatOrdinalDate(value) {
 
 export default function ContractsShow({ contract }) {
     const [terminateOpen, setTerminateOpen] = useState(false);
+    const [renewOpen, setRenewOpen] = useState(false);
     const [reason, setReason] = useState('');
+    const [renewMonths, setRenewMonths] = useState('12');
+    const [renewRental, setRenewRental] = useState(String(contract.monthly_rental ?? ''));
+    const [renewNotes, setRenewNotes] = useState('');
     const [submitting, setSubmitting] = useState(false);
+
+    const handleRenew = () => {
+        setSubmitting(true);
+        router.post(
+            `/admin/contracts/${contract.id}/renew`,
+            {
+                months: Number(renewMonths) || 12,
+                monthly_rental: renewRental !== '' ? Number(renewRental) : null,
+                notes: renewNotes || null,
+            },
+            {
+                onFinish: () => {
+                    setSubmitting(false);
+                    setRenewOpen(false);
+                },
+            },
+        );
+    };
 
     const handleTerminate = () => {
         setSubmitting(true);
@@ -72,6 +94,13 @@ export default function ContractsShow({ contract }) {
                     <Button variant="primary" size="sm" leftIcon={<Printer className="size-4" />} onClick={() => window.print()}>
                         Print Contract
                     </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        leftIcon={<RefreshCw className="size-4" />}
+                        onClick={() => setRenewOpen(true)}>
+                        Renew Lease
+                    </Button>
                     {contract.status === 'active' && (
                         <Button
                             variant="danger"
@@ -83,6 +112,14 @@ export default function ContractsShow({ contract }) {
                     )}
                 </div>
             }>
+            {contract.renewal_status === 'requested' && (
+                <div className="print:hidden">
+                    <Alert tone="warning" title="Vendor Requested Lease Renewal">
+                        Requested on {formatLongDate(contract.renewal_requested_at)}.
+                        {contract.renewal_notes ? ` Remarks: ${contract.renewal_notes}` : ''} Click &ldquo;Renew Lease&rdquo; above to approve and extend this contract.
+                    </Alert>
+                </div>
+            )}
             <Card className="mx-auto max-w-4xl overflow-hidden print:border-none print:shadow-none">
                 <div className="awning-stripe awning-green print:hidden" aria-hidden="true" />
                 <div className="p-6 sm:p-12 print:p-0">
@@ -199,6 +236,46 @@ export default function ContractsShow({ contract }) {
                     </p>
                 </div>
             </Card>
+
+            <Modal
+                open={renewOpen}
+                onClose={() => setRenewOpen(false)}
+                title="Renew Lease Contract"
+                description={`Extend ${contract.contract_number} for Stall #${contract.stall?.stall_number}`}
+                footer={
+                    <>
+                        <Button variant="outline" onClick={() => setRenewOpen(false)}>
+                            Cancel
+                        </Button>
+                        <Button variant="primary" loading={submitting} onClick={handleRenew}>
+                            Confirm Renewal
+                        </Button>
+                    </>
+                }>
+                <div className="space-y-4">
+                    <Input
+                        label="Extension Period (Months)"
+                        type="number"
+                        min={1}
+                        max={60}
+                        value={renewMonths}
+                        onChange={(e) => setRenewMonths(e.target.value)}
+                    />
+                    <Input
+                        label="Monthly Rental Rate (₱)"
+                        type="number"
+                        step="0.01"
+                        value={renewRental}
+                        onChange={(e) => setRenewRental(e.target.value)}
+                    />
+                    <Input
+                        label="Renewal Notes (Optional)"
+                        value={renewNotes}
+                        onChange={(e) => setRenewNotes(e.target.value)}
+                        placeholder="e.g. Approved by MEEDO for 1-year extension"
+                    />
+                </div>
+            </Modal>
 
             <Modal
                 open={terminateOpen}

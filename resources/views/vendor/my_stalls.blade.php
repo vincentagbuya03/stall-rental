@@ -59,17 +59,39 @@
                                     {{ $stall->activeContract->start_date->format('M d, Y') }} to {{ $stall->activeContract->end_date->format('M d, Y') }}
                                 </span>
                             </div>
+                            @if($stall->activeContract->renewal_status === 'requested')
+                                <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+                                    <i class="fa-solid fa-clock mr-1"></i>
+                                    Lease renewal request pending MEEDO review.
+                                </div>
+                            @elseif($stall->activeContract->is_expiring_soon)
+                                <div class="mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                                    Contract expiring soon ({{ max(0, (int) $stall->activeContract->days_until_expiry) }} day(s) left).
+                                </div>
+                            @endif
                         @endif
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 pt-2">
-                    <a href="{{ route('vendor.billings') }}" class="py-2.5 px-3 text-center rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold">
-                        Billing Ledger
-                    </a>
-                    <a href="{{ route('vendor.maintenance') }}" class="py-2.5 px-3 text-center rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-                        Report Issue
-                    </a>
+                <div class="space-y-2 pt-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="{{ route('vendor.billings') }}" class="py-2.5 px-3 text-center rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold">
+                            Billing Ledger
+                        </a>
+                        <a href="{{ route('vendor.maintenance') }}" class="py-2.5 px-3 text-center rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                            Report Issue
+                        </a>
+                    </div>
+                    @if($stall->activeContract && $stall->activeContract->renewal_status !== 'requested')
+                        <form action="{{ route('vendor.contracts.renew', $stall->activeContract->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                                <span>Request Lease Renewal</span>
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         @empty

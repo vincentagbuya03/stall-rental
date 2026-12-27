@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Billing;
 use App\Models\Payment;
+use App\Notifications\PaymentConfirmedNotification;
 use App\Services\XenditService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class XenditPaymentController extends Controller
 {
@@ -232,7 +234,17 @@ class XenditPaymentController extends Controller
                 "Xendit payment {$lockedPayment->payment_reference} settled for Bill {$billing->bill_number}. OR: {$officialReceiptNo}."
             );
 
-            return $lockedPayment->fresh();
+            $settled = $lockedPayment->fresh(['vendor']);
+
+            if ($settled && $settled->vendor) {
+                try {
+                    $settled->vendor->notify(new PaymentConfirmedNotification($settled));
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+            }
+
+            return $settled;
         });
     }
 }

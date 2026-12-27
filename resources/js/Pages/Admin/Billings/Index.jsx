@@ -35,9 +35,25 @@ export default function BillingsIndex({ billings, status = '', month = '', billi
         status: status || '',
     });
     const [generateModalOpen, setGenerateModalOpen] = useState(false);
+    const [overdueModalOpen, setOverdueModalOpen] = useState(false);
+    const [applyOverduePenalty, setApplyOverduePenalty] = useState(false);
     const [penaltyTarget, setPenaltyTarget] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    const confirmProcessOverdue = () => {
+        setSubmitting(true);
+        router.post(
+            '/admin/billings/process-overdue',
+            { apply_penalty: applyOverduePenalty, penalty: 200 },
+            {
+                onFinish: () => {
+                    setSubmitting(false);
+                    setOverdueModalOpen(false);
+                },
+            },
+        );
+    };
 
     const handleFilter = (event) => {
         event.preventDefault();
@@ -200,13 +216,22 @@ export default function BillingsIndex({ billings, status = '', month = '', billi
             description="Track monthly vendor rental statements, late surcharges, and outstanding account balances."
             breadcrumbs={[{ label: 'Admin', href: '/admin/dashboard' }, { label: 'Billing & Monitoring' }]}
             headerActions={
-                <Button
-                    variant="primary"
-                    size="sm"
-                    leftIcon={<Sparkles className="size-4" />}
-                    onClick={() => setGenerateModalOpen(true)}>
-                    Batch Generate Billings
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        leftIcon={<Clock className="size-4" />}
+                        onClick={() => setOverdueModalOpen(true)}>
+                        Check Overdue
+                    </Button>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        leftIcon={<Sparkles className="size-4" />}
+                        onClick={() => setGenerateModalOpen(true)}>
+                        Batch Generate Billings
+                    </Button>
+                </div>
             }>
             <motion.div
                 variants={staggerContainer(0.06)}
@@ -301,6 +326,35 @@ export default function BillingsIndex({ billings, status = '', month = '', billi
                     ))}
                 </nav>
             )}
+
+            <Modal
+                open={overdueModalOpen}
+                onClose={() => setOverdueModalOpen(false)}
+                title="Check & Mark Overdue Billings"
+                description="Scans all unpaid and partially-paid statements past their due date and marks them Overdue."
+                footer={
+                    <>
+                        <Button variant="outline" onClick={() => setOverdueModalOpen(false)}>
+                            Cancel
+                        </Button>
+                        <Button variant="primary" loading={submitting} onClick={confirmProcessOverdue}>
+                            Run Overdue Check
+                        </Button>
+                    </>
+                }>
+                <div className="space-y-4 text-body-sm text-muted-foreground">
+                    <p>This runs the automated daily overdue processor immediately.</p>
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-control border border-border bg-surface-muted p-3 text-foreground">
+                        <input
+                            type="checkbox"
+                            checked={applyOverduePenalty}
+                            onChange={(e) => setApplyOverduePenalty(e.target.checked)}
+                            className="size-4 rounded border-border-strong accent-primary"
+                        />
+                        <span className="font-medium">Also apply ₱200.00 late surcharge to newly overdue bills</span>
+                    </label>
+                </div>
+            </Modal>
 
             <Modal
                 open={generateModalOpen}

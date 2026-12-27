@@ -112,9 +112,9 @@ export default function Login() {
                             />
                             <span>Remember me</span>
                         </label>
-                        <span className="text-muted-foreground">
-                            Default password: <code className="font-mono font-bold text-primary">password</code>
-                        </span>
+                        <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+                            Forgot password?
+                        </Link>
                     </div>
 
                     <Button

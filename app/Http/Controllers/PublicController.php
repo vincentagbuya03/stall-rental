@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\MarketSection;
+use App\Models\Payment;
 use App\Models\RentalApplication;
 use App\Models\Stall;
 use App\Services\FileStorageService;
@@ -180,6 +181,39 @@ class PublicController extends Controller
         }
 
         return Inertia::render('Public/Track', compact('application', 'search'));
+    }
+
+    public function verifyReceipt(string $reference)
+    {
+        $cleanRef = trim($reference);
+
+        $payment = Payment::with(['vendor', 'billing.stall.section', 'collector'])
+            ->where('status', 'verified')
+            ->where(function ($query) use ($cleanRef) {
+                $query->where('official_receipt_no', $cleanRef)
+                    ->orWhere('payment_reference', $cleanRef);
+            })
+            ->first();
+
+        return Inertia::render('Public/VerifyReceipt', [
+            'reference' => $cleanRef,
+            'verified' => $payment !== null,
+            'receipt' => $payment ? [
+                'official_receipt_no' => $payment->official_receipt_no ?? $payment->payment_reference,
+                'payment_reference' => $payment->payment_reference,
+                'payment_date' => $payment->payment_date?->format('F d, Y'),
+                'amount_paid' => (float) $payment->amount_paid,
+                'payment_method' => strtoupper($payment->payment_method),
+                'transaction_reference' => $payment->transaction_reference,
+                'vendor_name' => $payment->vendor?->name,
+                'business_name' => $payment->vendor?->business_name,
+                'stall_number' => $payment->billing?->stall?->stall_number,
+                'section_name' => $payment->billing?->stall?->section?->name,
+                'bill_number' => $payment->billing?->bill_number,
+                'billing_month' => $payment->billing?->billing_month,
+                'collector_name' => $payment->collector?->name ?? 'Automated Treasury Gateway',
+            ] : null,
+        ]);
     }
 
     public function terms()

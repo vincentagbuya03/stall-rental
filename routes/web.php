@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CollectorController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\XenditPaymentController;
@@ -23,6 +24,7 @@ Route::post('/apply', [PublicController::class, 'submitApply'])->name('public.ap
 Route::get('/apply/success/{reference}', [PublicController::class, 'applySuccess'])->name('public.apply.success');
 Route::get('/track', [PublicController::class, 'trackApplication'])->name('public.track');
 Route::get('/terms', [PublicController::class, 'terms'])->name('public.terms');
+Route::get('/verify-receipt/{reference}', [PublicController::class, 'verifyReceipt'])->name('public.receipt.verify');
 
 if (! app()->isProduction()) {
     Route::inertia('/design-system', 'Dev/DesignSystem')->name('dev.design-system');
@@ -34,12 +36,19 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::get('/login/quick/{role}', [AuthController::class, 'quickLogin'])->name('login.quick');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Shared Receipt View (Accessible by Admin, Collector, and Owner Vendor)
-Route::get('/receipt/{id}', [CollectorController::class, 'receipt'])
-    ->middleware('auth')
-    ->name('receipt.view');
+// Shared Authenticated Profile & Receipt Routes
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::get('/receipt/{id}', [CollectorController::class, 'receipt'])->name('receipt.view');
+});
 
 // ==========================================
 // Admin & MEEDO Management Routes
@@ -68,11 +77,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Contracts
     Route::get('/contracts', [AdminController::class, 'contracts'])->name('contracts.index');
     Route::get('/contracts/{id}', [AdminController::class, 'showContract'])->name('contracts.show');
+    Route::post('/contracts/{id}/renew', [AdminController::class, 'renewContract'])->name('contracts.renew');
     Route::post('/contracts/{id}/terminate', [AdminController::class, 'terminateContract'])->name('contracts.terminate');
 
     // Billings & Invoices
     Route::get('/billings', [AdminController::class, 'billings'])->name('billings.index');
     Route::post('/billings/generate', [AdminController::class, 'generateMonthlyBillings'])->name('billings.generate');
+    Route::post('/billings/process-overdue', [AdminController::class, 'processOverdueBillings'])->name('billings.process-overdue');
     Route::get('/billings/{id}', [AdminController::class, 'showBilling'])->name('billings.show');
     Route::post('/billings/{id}/penalty', [AdminController::class, 'applyPenalty'])->name('billings.penalty');
 
@@ -85,8 +96,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/maintenance', [AdminController::class, 'maintenance'])->name('maintenance.index');
     Route::post('/maintenance/{id}/update', [AdminController::class, 'updateMaintenanceStatus'])->name('maintenance.update');
 
-    // Financial & Operational Reports
+    // Financial & Operational Reports + Audit Logs
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports.index');
+    Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('activity-logs.index');
 });
 
 // ==========================================
@@ -109,6 +121,7 @@ Route::middleware(['auth', 'role:collector,admin'])->prefix('collector')->name('
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
     Route::get('/dashboard', [VendorController::class, 'dashboard'])->name('dashboard');
     Route::get('/my-stalls', [VendorController::class, 'myStalls'])->name('stalls');
+    Route::post('/contracts/{contractId}/request-renewal', [VendorController::class, 'requestContractRenewal'])->name('contracts.renew');
     Route::get('/my-billings', [VendorController::class, 'myBillings'])->name('billings');
     Route::get('/billings/{id}/statement', [VendorController::class, 'showBillingStatement'])->name('billing.statement');
     Route::get('/billings/{id}/pay', [VendorController::class, 'submitPaymentForm'])->name('payment.form');

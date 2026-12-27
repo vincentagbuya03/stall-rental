@@ -105,10 +105,22 @@
                 </div>
             </div>
 
-            <!-- Signature -->
-            <div class="pt-6 grid grid-cols-2 gap-4 text-xs">
-                <div class="text-[10px] text-slate-400 italic flex items-end">
-                    Valid only when signed by authorized Collecting Officer.
+            <!-- Signature & QR Verification -->
+            @php
+                $verifyCode = $payment->official_receipt_no ?? $payment->payment_reference;
+                $verifyUrl = route('public.receipt.verify', $verifyCode);
+                $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=4&data=' . urlencode($verifyUrl);
+            @endphp
+            <div class="pt-6 grid grid-cols-2 gap-4 text-xs items-end">
+                <div class="flex items-center gap-3">
+                    <a href="{{ $verifyUrl }}" target="_blank" rel="noopener noreferrer" class="shrink-0 p-1 rounded-lg border border-slate-200 bg-white">
+                        <img src="{{ $qrUrl }}" alt="QR Code to verify Official Receipt {{ $verifyCode }}" width="76" height="76" class="block">
+                    </a>
+                    <div class="text-[10px] text-slate-500 leading-snug">
+                        <div class="font-bold text-slate-800 uppercase">Scan to Verify Receipt</div>
+                        <div class="mt-0.5">Verify authenticity online at the Basista Public Market Portal.</div>
+                        <div class="font-mono text-[9px] text-emerald-700 break-all mt-0.5">{{ $verifyCode }}</div>
+                    </div>
                 </div>
                 <div class="text-right">
                     <div class="border-b border-slate-900 pb-1 font-bold text-slate-900 uppercase">

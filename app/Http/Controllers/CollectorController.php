@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Billing;
 use App\Models\Payment;
+use App\Notifications\PaymentConfirmedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Throwable;
 
 class CollectorController extends Controller
 {
@@ -82,11 +84,11 @@ class CollectorController extends Controller
             'official_receipt_no' => $validated['official_receipt_no'],
             'amount_paid' => $amount,
             'payment_method' => $validated['payment_method'],
-            'transaction_reference' => $validated['transaction_reference'],
+            'transaction_reference' => $validated['transaction_reference'] ?? null,
             'payment_date' => $validated['payment_date'],
             'status' => 'verified',
             'collected_by' => auth()->id(),
-            'notes' => $validated['notes'],
+            'notes' => $validated['notes'] ?? null,
         ]);
 
         // Update billing
@@ -101,6 +103,14 @@ class CollectorController extends Controller
         ]);
 
         ActivityLog::log('PAYMENT_COLLECTED', "Payment of ₱{$amount} recorded for Bill {$billing->bill_number} (OR: {$payment->official_receipt_no}).");
+
+        if ($billing->vendor) {
+            try {
+                $billing->vendor->notify(new PaymentConfirmedNotification($payment));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
 
         return redirect()->route('collector.receipt', $payment->id)
             ->with('success', "Payment successfully recorded! Official Receipt #{$payment->official_receipt_no} generated.");
@@ -147,6 +157,14 @@ class CollectorController extends Controller
 
         ActivityLog::log('PAYMENT_VERIFIED', "Online payment {$payment->payment_reference} verified. OR: {$payment->official_receipt_no}.");
 
+        if ($payment->vendor) {
+            try {
+                $payment->vendor->notify(new PaymentConfirmedNotification($payment->fresh()));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
         return redirect()->route('collector.receipt', $payment->id)
             ->with('success', "Payment verified and Official Receipt #{$payment->official_receipt_no} issued!");
     }
@@ -178,6 +196,38 @@ class CollectorController extends Controller
         $totalCash = $payments->where('payment_method', 'cash')->sum('amount_paid');
         $totalOnline = $payments->whereIn('payment_method', ['gcash', 'maya', 'bank_transfer', 'xendit'])->sum('amount_paid');
         $grandTotal = $payments->sum('amount_paid');
+
+        if ($request->query('export') === 'csv') {
+            $filename = "Basista_Daily_Journal_{$date}.csv";
+            $headers = [
+                'Content-type' => 'text/csv',
+                'Content-Disposition' => "attachment; filename={$filename}",
+                'Pragma' => 'no-cache',
+                'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+                'Expires' => '0',
+            ];
+
+            $callback = function () use ($payments) {
+                $file = fopen('php://output', 'w');
+                fputcsv($file, ['OR Number', 'Payor', 'Stall Code', 'Invoice #', 'Channel', 'Amount Collected', 'Collector']);
+
+                foreach ($payments as $payment) {
+                    fputcsv($file, [
+                        $payment->official_receipt_no ?? $payment->payment_reference,
+                        $payment->vendor->name ?? 'N/A',
+                        $payment->billing->stall->stall_number ?? 'N/A',
+                        $payment->billing->bill_number ?? 'N/A',
+                        strtoupper($payment->payment_method),
+                        number_format((float) $payment->amount_paid, 2),
+                        $payment->collector->name ?? 'Treasury',
+                    ]);
+                }
+
+                fclose($file);
+            };
+
+            return response()->stream($callback, 200, $headers);
+        }
 
         return view('collector.daily_journal', compact('payments', 'date', 'totalCash', 'totalOnline', 'grandTotal'));
     }

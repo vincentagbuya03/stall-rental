@@ -10,7 +10,11 @@
             <h2 class="text-xl font-black text-slate-900">Daily Cashier Collection Journal</h2>
             <p class="text-xs text-slate-500 mt-0.5">Municipal Treasury daily audit summary of market fee collections.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 no-print">
+            <a href="{{ route('collector.daily_journal', ['date' => $date, 'export' => 'csv']) }}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>Export CSV</span>
+            </a>
             <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
                 <i class="fa-solid fa-print"></i>
                 <span>Print Daily Journal</span>

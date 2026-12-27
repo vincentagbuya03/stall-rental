@@ -11,6 +11,8 @@ import { peso, sectionCategory } from '../../../lib/status';
 const STATUS_TABS = [
     { key: '', label: 'All contracts', countKey: 'all' },
     { key: 'active', label: 'Active leases', countKey: 'active' },
+    { key: 'expiring_soon', label: 'Expiring ≤ 60d', countKey: 'expiring_soon' },
+    { key: 'renewal_requested', label: 'Renewal Requests', countKey: 'renewal_requested' },
     { key: 'terminated', label: 'Terminated', countKey: 'terminated' },
 ];
 
@@ -95,9 +97,21 @@ export default function ContractsIndex({ contracts, status = '', counts = {} }) 
             align: 'center',
             sortable: true,
             render: (row) => (
-                <Badge tone={row.status === 'active' ? 'success' : 'danger'} dot>
-                    {row.status === 'active' ? 'Active' : 'Terminated'}
-                </Badge>
+                <div className="flex flex-col items-center gap-1">
+                    <Badge tone={row.status === 'active' ? 'success' : 'danger'} dot>
+                        {row.status === 'active' ? 'Active' : 'Terminated'}
+                    </Badge>
+                    {row.renewal_status === 'requested' && (
+                        <Badge tone="warning" size="sm">
+                            Renewal Requested
+                        </Badge>
+                    )}
+                    {row.status === 'active' && row.is_expiring_soon && row.renewal_status !== 'requested' && (
+                        <Badge tone="danger" size="sm">
+                            Expiring Soon
+                        </Badge>
+                    )}
+                </div>
             ),
         },
         {

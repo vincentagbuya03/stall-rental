@@ -77,6 +77,36 @@ class VendorController extends Controller
         return view('vendor.my_stalls', compact('stalls'));
     }
 
+    public function requestContractRenewal(Request $request, int $contractId)
+    {
+        $user = auth()->user();
+        $contract = LeaseContract::with('stall')
+            ->where('vendor_id', $user->id)
+            ->findOrFail($contractId);
+
+        if ($contract->status !== 'active') {
+            return back()->with('error', 'Only active lease contracts can be requested for renewal.');
+        }
+
+        if ($contract->renewal_status === 'requested') {
+            return back()->with('info', "A renewal request for Contract {$contract->contract_number} is already pending MEEDO review.");
+        }
+
+        $validated = $request->validate([
+            'renewal_notes' => 'nullable|string|max:500',
+        ]);
+
+        $contract->update([
+            'renewal_status' => 'requested',
+            'renewal_requested_at' => now(),
+            'renewal_notes' => $validated['renewal_notes'] ?? 'Vendor requested lease renewal via Vendor Portal.',
+        ]);
+
+        ActivityLog::log('CONTRACT_RENEWAL_REQUESTED', "Vendor {$user->name} requested renewal for Contract {$contract->contract_number}.");
+
+        return back()->with('success', "Renewal request submitted for Contract {$contract->contract_number}! MEEDO will review and update your lease term.");
+    }
+
     public function myBillings()
     {
         $user = auth()->user();

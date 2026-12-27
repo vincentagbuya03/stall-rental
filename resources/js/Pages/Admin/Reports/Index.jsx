@@ -82,10 +82,22 @@ export default function ReportsIndex({
                         href={`/admin/reports?month=${encodeURIComponent(selectedMonth)}&export=csv`}
                         className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-sm font-semibold shadow-soft">
                         <Download className="size-4" aria-hidden="true" />
-                        Export CSV
+                        Collections CSV
+                    </a>
+                    <a
+                        href={`/admin/reports?month=${encodeURIComponent(selectedMonth)}&export=delinquent_csv`}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border bg-surface px-3.5 text-sm font-semibold text-foreground transition hover:bg-surface-muted">
+                        <Download className="size-4" aria-hidden="true" />
+                        Delinquent CSV
+                    </a>
+                    <a
+                        href={`/admin/reports?month=${encodeURIComponent(selectedMonth)}&export=sections_csv`}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border bg-surface px-3.5 text-sm font-semibold text-foreground transition hover:bg-surface-muted">
+                        <Download className="size-4" aria-hidden="true" />
+                        Sections CSV
                     </a>
                     <Button variant="outline" size="md" leftIcon={<Printer className="size-4" />} onClick={() => window.print()}>
-                        Print
+                        Print / PDF
                     </Button>
                 </div>
             }>

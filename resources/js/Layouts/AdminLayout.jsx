@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { motion } from 'motion/react';
 import {
+    Activity,
     BarChart3,
     Bell,
     ExternalLink,
@@ -13,6 +14,7 @@ import {
     LogOut,
     Scale,
     Store,
+    UserCog,
     Wrench,
 } from 'lucide-react';
 import { Alert, Sidebar, Topbar } from '../Components/ui';
@@ -128,6 +130,12 @@ export default function AdminLayout({
                         icon: BarChart3,
                         active: isCurrent('/admin/reports'),
                     },
+                    {
+                        label: 'Audit Logs',
+                        href: '/admin/activity-logs',
+                        icon: Activity,
+                        active: isCurrent('/admin/activity-logs'),
+                    },
                 ],
             },
         ];
@@ -135,6 +143,13 @@ export default function AdminLayout({
 
     const sidebarFooter = (
         <div className="space-y-1.5">
+            <Link
+                href="/profile"
+                title={collapsed ? 'Profile Settings' : undefined}
+                className="flex items-center gap-2.5 rounded-control px-3 py-2 text-caption font-medium text-muted-foreground transition hover:bg-surface-muted hover:text-foreground">
+                <UserCog className="size-4 shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Profile Settings</span>}
+            </Link>
             <a
                 href="/terms"
                 target="_blank"
