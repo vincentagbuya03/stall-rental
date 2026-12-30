@@ -54,5 +54,9 @@ services:
         sync: false
       - key: XENDIT_BASE_URL
         value: https://api.xendit.co
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       - key: SEED_ON_DEPLOY
         value: "true"
