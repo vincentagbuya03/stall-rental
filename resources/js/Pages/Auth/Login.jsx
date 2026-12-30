@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { Eye, EyeOff, Lock, LogIn, Mail, Zap } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import AuthLayout from '../../Layouts/AuthLayout';
 import { Alert, Badge, Button, Card, Input } from '../../Components/ui';
-
-const DEMO_ROLES = [
-    { href: '/login/quick/admin', title: 'Admin', subtitle: 'MEEDO Staff', tone: 'hover:border-primary hover:bg-primary-soft' },
-    { href: '/login/quick/collector', title: 'Collector', subtitle: 'Treasury Cashier', tone: 'hover:border-info hover:bg-info-soft' },
-    { href: '/login/quick/vendor', title: 'Vendor', subtitle: 'Tenant Portal', tone: 'hover:border-accent hover:bg-accent-soft' },
-];
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
@@ -33,25 +27,6 @@ export default function Login() {
                     Basista Public Market Portal
                 </Badge>
             }>
-            {/* 1-Click Demo Login Switcher */}
-            <div className="rounded-card border border-primary/25 bg-primary-soft/55 p-4">
-                <div className="mb-2.5 flex items-center gap-1.5 text-caption font-bold uppercase tracking-wider text-primary-soft-foreground">
-                    <Zap className="size-3.5 text-accent" aria-hidden="true" />
-                    <span>1-Click Demo Login</span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                    {DEMO_ROLES.map((role) => (
-                        <a
-                            key={role.href}
-                            href={role.href}
-                            className={`rounded-control border border-border bg-surface p-2.5 text-center shadow-soft transition ${role.tone}`}>
-                            <div className="text-caption font-bold text-foreground">{role.title}</div>
-                            <div className="text-[11px] text-muted-foreground">{role.subtitle}</div>
-                        </a>
-                    ))}
-                </div>
-            </div>
-
             {/* Standard Sign In Card */}
             <Card padding="lg">
                 {errors.email && (

@@ -47,9 +47,12 @@ class AdminController extends Controller
         $pendingApplicationsCount = RentalApplication::where('status', 'pending')->count();
         $activeContractsCount = LeaseContract::where('status', 'active')->count();
 
-        $sections = MarketSection::withCount(['stalls', 'stalls as occupied_count' => function ($q) {
-            $q->where('status', 'occupied');
-        }])->get();
+        $sections = MarketSection::withCount([
+            'stalls',
+            'stalls as occupied_count' => function ($q) {
+                $q->where('status', 'occupied');
+            }
+        ])->get();
 
         $recentPayments = Payment::with(['vendor', 'billing.stall'])
             ->latest()
@@ -65,10 +68,21 @@ class AdminController extends Controller
         $allStalls = Stall::with('section')->get();
 
         return Inertia::render('Admin/Dashboard', compact(
-            'totalStalls', 'occupiedStalls', 'availableStalls', 'underMaintenanceStalls',
-            'occupancyRate', 'totalCollectedThisMonth', 'totalReceivables', 'overdueCount',
-            'pendingApplicationsCount', 'activeContractsCount', 'sections', 'recentPayments',
-            'delinquentBillings', 'allStalls', 'currentMonthStr'
+            'totalStalls',
+            'occupiedStalls',
+            'availableStalls',
+            'underMaintenanceStalls',
+            'occupancyRate',
+            'totalCollectedThisMonth',
+            'totalReceivables',
+            'overdueCount',
+            'pendingApplicationsCount',
+            'activeContractsCount',
+            'sections',
+            'recentPayments',
+            'delinquentBillings',
+            'allStalls',
+            'currentMonthStr'
         ));
     }
 
@@ -282,10 +296,10 @@ class AdminController extends Controller
 
             // Find or create user
             $user = $application->user;
-            if (! $user) {
+            if (!$user) {
                 $user = User::where('email', $application->email)->first();
             }
-            if (! $user) {
+            if (!$user) {
                 $tempPassword = Str::random(8);
                 $user = User::create([
                     'name' => $application->applicant_name,
@@ -308,7 +322,7 @@ class AdminController extends Controller
             ]);
 
             // Create Lease Contract
-            $contractNumber = 'LC-BAS-'.date('Y').'-'.str_pad(LeaseContract::count() + 1, 3, '0', STR_PAD_LEFT);
+            $contractNumber = 'LC-BAS-' . date('Y') . '-' . str_pad(LeaseContract::count() + 1, 3, '0', STR_PAD_LEFT);
             $contract = LeaseContract::create([
                 'contract_number' => $contractNumber,
                 'vendor_id' => $user->id,
@@ -325,7 +339,7 @@ class AdminController extends Controller
             ]);
 
             // Create Initial Billing
-            $billNumber = 'BILL-'.date('Ym').'-'.str_pad(Billing::count() + 1, 3, '0', STR_PAD_LEFT);
+            $billNumber = 'BILL-' . date('Ym') . '-' . str_pad(Billing::count() + 1, 3, '0', STR_PAD_LEFT);
             Billing::create([
                 'bill_number' => $billNumber,
                 'lease_contract_id' => $contract->id,
@@ -407,7 +421,7 @@ class AdminController extends Controller
         $contract = LeaseContract::findOrFail($id);
         $contract->update([
             'status' => 'terminated',
-            'notes' => ($contract->notes ? $contract->notes.' | ' : '').'Terminated on '.now()->format('Y-m-d').': '.$request->input('reason', 'Administrative termination'),
+            'notes' => ($contract->notes ? $contract->notes . ' | ' : '') . 'Terminated on ' . now()->format('Y-m-d') . ': ' . $request->input('reason', 'Administrative termination'),
         ]);
 
         // Release stall
@@ -443,8 +457,8 @@ class AdminController extends Controller
             ? (float) $validated['monthly_rental']
             : (float) $contract->monthly_rental;
 
-        $renewalNote = 'Renewed on '.now()->format('Y-m-d')." (+{$validated['months']} months until {$newEndDate->format('Y-m-d')})";
-        if (! empty($validated['notes'])) {
+        $renewalNote = 'Renewed on ' . now()->format('Y-m-d') . " (+{$validated['months']} months until {$newEndDate->format('Y-m-d')})";
+        if (!empty($validated['notes'])) {
             $renewalNote .= ": {$validated['notes']}";
         }
 
@@ -454,7 +468,7 @@ class AdminController extends Controller
             'status' => 'active',
             'renewal_status' => 'approved',
             'renewal_notes' => $validated['notes'] ?? $contract->renewal_notes,
-            'notes' => ($contract->notes ? $contract->notes.' | ' : '').$renewalNote,
+            'notes' => ($contract->notes ? $contract->notes . ' | ' : '') . $renewalNote,
         ]);
 
         if ($contract->stall) {
@@ -465,7 +479,7 @@ class AdminController extends Controller
             ]);
         }
 
-        ActivityLog::log('CONTRACT_RENEWED', "Contract {$contract->contract_number} renewed until {$newEndDate->format('Y-m-d')} at ₱".number_format($newRate, 2).'/month.');
+        ActivityLog::log('CONTRACT_RENEWED', "Contract {$contract->contract_number} renewed until {$newEndDate->format('Y-m-d')} at ₱" . number_format($newRate, 2) . '/month.');
 
         return redirect()->route('admin.contracts.show', $contract->id)
             ->with('success', "Contract {$contract->contract_number} renewed through {$newEndDate->format('M d, Y')}!");
@@ -535,8 +549,8 @@ class AdminController extends Controller
                 ->where('billing_month', $targetMonth)
                 ->exists();
 
-            if (! $exists) {
-                $billNo = 'BILL-'.date('Ym').'-'.str_pad(Billing::count() + 1 + $createdCount, 3, '0', STR_PAD_LEFT);
+            if (!$exists) {
+                $billNo = 'BILL-' . date('Ym') . '-' . str_pad(Billing::count() + 1 + $createdCount, 3, '0', STR_PAD_LEFT);
                 $rental = $contract->monthly_rental;
                 $maint = 100.00;
                 $total = $rental + $maint;
@@ -618,7 +632,7 @@ class AdminController extends Controller
             'deadline_date' => 'nullable|date',
         ]);
 
-        $noticeNo = 'NOT-'.date('Y').'-'.str_pad(Notice::count() + 1, 3, '0', STR_PAD_LEFT);
+        $noticeNo = 'NOT-' . date('Y') . '-' . str_pad(Notice::count() + 1, 3, '0', STR_PAD_LEFT);
 
         $notice = Notice::create([
             'notice_number' => $noticeNo,
@@ -694,9 +708,11 @@ class AdminController extends Controller
             ->groupBy('payment_method')
             ->get();
 
-        $sectionsRevenue = MarketSection::with(['stalls.billings' => function ($q) use ($year, $monthNum) {
-            $q->whereYear('due_date', $year)->whereMonth('due_date', $monthNum);
-        }])->get()->map(function ($sec) {
+        $sectionsRevenue = MarketSection::with([
+            'stalls.billings' => function ($q) use ($year, $monthNum) {
+                $q->whereYear('due_date', $year)->whereMonth('due_date', $monthNum);
+            }
+        ])->get()->map(function ($sec) {
             $billed = $sec->stalls->flatMap->billings->sum('total_amount');
             $paid = $sec->stalls->flatMap->billings->sum('paid_amount');
 
@@ -734,7 +750,12 @@ class AdminController extends Controller
         }
 
         return Inertia::render('Admin/Reports/Index', compact(
-            'month', 'totalCollections', 'paymentsByMethod', 'sectionsRevenue', 'delinquentVendors', 'allPayments'
+            'month',
+            'totalCollections',
+            'paymentsByMethod',
+            'sectionsRevenue',
+            'delinquentVendors',
+            'allPayments'
         ));
     }
 
@@ -797,7 +818,7 @@ class AdminController extends Controller
 
     protected function exportActivityLogsCsv($logs)
     {
-        $filename = 'Basista_Market_Audit_Logs_'.date('Y-m-d').'.csv';
+        $filename = 'Basista_Market_Audit_Logs_' . date('Y-m-d') . '.csv';
         $headers = [
             'Content-type' => 'text/csv',
             'Content-Disposition' => "attachment; filename={$filename}",
