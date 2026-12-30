@@ -7,32 +7,35 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
 class ProfileController extends Controller
 {
-    public function edit(): InertiaResponse|View
+    public function edit(): InertiaResponse
     {
         $user = auth()->user();
 
+        $userPayload = $user->only([
+            'id',
+            'name',
+            'email',
+            'role',
+            'phone',
+            'address',
+            'business_name',
+            'emergency_contact',
+        ]);
+
         if ($user->isAdmin()) {
             return Inertia::render('Admin/Profile/Edit', [
-                'user' => $user->only([
-                    'id',
-                    'name',
-                    'email',
-                    'role',
-                    'phone',
-                    'address',
-                    'business_name',
-                    'emergency_contact',
-                ]),
+                'user' => $userPayload,
             ]);
         }
 
-        return view('profile.edit', compact('user'));
+        return Inertia::render('Profile/Edit', [
+            'user' => $userPayload,
+        ]);
     }
 
     public function update(Request $request): RedirectResponse

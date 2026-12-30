@@ -14,6 +14,7 @@ use App\Services\XenditService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class VendorController extends Controller
 {
@@ -61,10 +62,17 @@ class VendorController extends Controller
             ->take(3)
             ->get();
 
-        return view('vendor.dashboard', compact(
-            'user', 'stalls', 'activeContracts', 'billings', 'totalBalance',
-            'overdueCount', 'recentPayments', 'notices', 'maintenanceRequests'
-        ));
+        return Inertia::render('Vendor/Dashboard', [
+            'user' => $user->only(['id', 'name', 'email', 'business_name', 'phone', 'address']),
+            'stalls' => $stalls,
+            'activeContracts' => $activeContracts,
+            'billings' => $billings,
+            'totalBalance' => (float) $totalBalance,
+            'overdueCount' => $overdueCount,
+            'recentPayments' => $recentPayments,
+            'notices' => $notices,
+            'maintenanceRequests' => $maintenanceRequests,
+        ]);
     }
 
     public function myStalls()
@@ -74,7 +82,9 @@ class VendorController extends Controller
             ->where('current_vendor_id', $user->id)
             ->get();
 
-        return view('vendor.my_stalls', compact('stalls'));
+        return Inertia::render('Vendor/MyStalls', [
+            'stalls' => $stalls,
+        ]);
     }
 
     public function requestContractRenewal(Request $request, int $contractId)
@@ -119,17 +129,22 @@ class VendorController extends Controller
             ->whereIn('status', ['unpaid', 'partially_paid', 'overdue'])
             ->sum('balance');
 
-        return view('vendor.my_billings', compact('billings', 'totalOutstanding'));
+        return Inertia::render('Vendor/MyBillings', [
+            'billings' => $billings,
+            'totalOutstanding' => (float) $totalOutstanding,
+        ]);
     }
 
     public function showBillingStatement($id)
     {
         $user = auth()->user();
-        $billing = Billing::with(['stall.section', 'contract', 'payments'])
+        $billing = Billing::with(['vendor', 'stall.section', 'contract', 'payments'])
             ->where('vendor_id', $user->id)
             ->findOrFail($id);
 
-        return view('vendor.billing_statement', compact('billing'));
+        return Inertia::render('Vendor/BillingStatement', [
+            'billing' => $billing,
+        ]);
     }
 
     public function submitPaymentForm($billingId, XenditService $xendit)
@@ -145,7 +160,10 @@ class VendorController extends Controller
 
         $xenditEnabled = $xendit->isConfigured();
 
-        return view('vendor.submit_payment', compact('billing', 'xenditEnabled'));
+        return Inertia::render('Vendor/SubmitPayment', [
+            'billing' => $billing,
+            'xenditEnabled' => $xenditEnabled,
+        ]);
     }
 
     public function storePaymentSubmission(Request $request, $billingId, FileStorageService $fileStorage)
@@ -191,7 +209,9 @@ class VendorController extends Controller
             ->latest('payment_date')
             ->paginate(15);
 
-        return view('vendor.payments', compact('payments'));
+        return Inertia::render('Vendor/Payments', [
+            'payments' => $payments,
+        ]);
     }
 
     public function myNotices()
@@ -202,7 +222,9 @@ class VendorController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('vendor.notices', compact('notices'));
+        return Inertia::render('Vendor/Notices', [
+            'notices' => $notices,
+        ]);
     }
 
     public function acknowledgeNotice($id)
@@ -222,9 +244,14 @@ class VendorController extends Controller
             ->latest()
             ->paginate(10);
 
-        $myStalls = Stall::where('current_vendor_id', $user->id)->get();
+        $myStalls = Stall::with('section')
+            ->where('current_vendor_id', $user->id)
+            ->get();
 
-        return view('vendor.maintenance', compact('requests', 'myStalls'));
+        return Inertia::render('Vendor/Maintenance', [
+            'requests' => $requests,
+            'myStalls' => $myStalls,
+        ]);
     }
 
     public function storeMaintenance(Request $request)

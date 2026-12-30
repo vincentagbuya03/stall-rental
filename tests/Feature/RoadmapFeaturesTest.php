@@ -143,8 +143,11 @@ class RoadmapFeaturesTest extends TestCase
         $this->actingAs($vendor)
             ->get(route('receipt.view', $payment->id))
             ->assertOk()
-            ->assertSee('Scan to Verify Receipt')
-            ->assertSee('OR-XND-20261222-99999');
+            ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+                ->component('Collector/Receipt')
+                ->where('verifyCode', 'OR-XND-20261222-99999')
+                ->has('qrUrl')
+            );
     }
 
     public function test_expanded_report_csv_exports_work_for_admin_and_collector(): void
@@ -277,7 +280,10 @@ class RoadmapFeaturesTest extends TestCase
         $this->actingAs($vendor)
             ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('Profile &amp; Account Security', false);
+            ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+                ->component('Profile/Edit')
+                ->where('user.id', $vendor->id)
+            );
 
         $this->actingAs($vendor)
             ->put(route('profile.update'), [

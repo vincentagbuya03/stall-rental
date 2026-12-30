@@ -13,7 +13,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class XenditPaymentController extends Controller
@@ -21,7 +23,7 @@ class XenditPaymentController extends Controller
     /**
      * Create a Xendit hosted invoice and redirect the vendor to checkout.
      */
-    public function checkout(Request $request, int $billingId, XenditService $xendit): RedirectResponse
+    public function checkout(Request $request, int $billingId, XenditService $xendit): Response
     {
         if (! $xendit->isConfigured()) {
             return back()->with('error', 'Xendit online checkout is not configured yet. Please set XENDIT_SECRET_KEY in your environment.');
@@ -85,6 +87,10 @@ class XenditPaymentController extends Controller
             'XENDIT_CHECKOUT_INITIATED',
             "Vendor {$user->name} initiated Xendit checkout {$paymentRef} (Invoice {$invoice['id']}) for Bill {$billing->bill_number}."
         );
+
+        if ($request->header('X-Inertia')) {
+            return Inertia::location((string) $invoice['invoice_url']);
+        }
 
         return redirect()->away((string) $invoice['invoice_url']);
     }

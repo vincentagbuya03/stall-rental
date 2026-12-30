@@ -44,4 +44,57 @@ class AdminInertiaPagesTest extends TestCase
                 ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component($component));
         }
     }
+
+    public function test_auth_collector_and_vendor_modules_render_inertia_pages(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Auth/Login'));
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Auth/Register'));
+
+        $collector = User::factory()->create([
+            'role' => 'collector',
+            'status' => 'active',
+        ]);
+
+        $collectorRoutes = [
+            '/collector/dashboard' => 'Collector/Dashboard',
+            '/collector/record-payment' => 'Collector/RecordPayment',
+            '/collector/verifications' => 'Collector/PendingVerifications',
+            '/collector/daily-journal' => 'Collector/DailyJournal',
+            '/profile' => 'Profile/Edit',
+        ];
+
+        foreach ($collectorRoutes as $uri => $component) {
+            $this->actingAs($collector)
+                ->get($uri)
+                ->assertOk()
+                ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component($component));
+        }
+
+        $vendor = User::factory()->create([
+            'role' => 'vendor',
+            'status' => 'active',
+        ]);
+
+        $vendorRoutes = [
+            '/vendor/dashboard' => 'Vendor/Dashboard',
+            '/vendor/my-stalls' => 'Vendor/MyStalls',
+            '/vendor/my-billings' => 'Vendor/MyBillings',
+            '/vendor/payments' => 'Vendor/Payments',
+            '/vendor/notices' => 'Vendor/Notices',
+            '/vendor/maintenance' => 'Vendor/Maintenance',
+            '/profile' => 'Profile/Edit',
+        ];
+
+        foreach ($vendorRoutes as $uri => $component) {
+            $this->actingAs($vendor)
+                ->get($uri)
+                ->assertOk()
+                ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component($component));
+        }
+    }
 }

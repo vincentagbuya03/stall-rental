@@ -12,7 +12,7 @@ const HIGHLIGHTS = [
     'Direct access for MEEDO staff, collectors, and vendors',
 ];
 
-export default function AuthLayout({ title = 'Sign in', subtitle, badge, children }) {
+export default function AuthLayout({ title = 'Sign in', subtitle, badge, maxWidthClass = 'max-w-md', children }) {
     const { flash } = usePage().props;
     const { resolvedTheme, setTheme } = useTheme();
 
@@ -106,7 +106,7 @@ export default function AuthLayout({ title = 'Sign in', subtitle, badge, childre
                     <motion.div
                         initial={pageTransition.initial}
                         animate={pageTransition.animate}
-                        className="w-full max-w-md space-y-6">
+                        className={`w-full ${maxWidthClass} space-y-6`}>
                         <div className="space-y-2 text-center lg:text-left">
                             {badge && <div className="flex justify-center lg:justify-start">{badge}</div>}
                             <h1 className="font-display text-h2 text-foreground">{title}</h1>

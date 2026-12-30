@@ -6,8 +6,10 @@ use App\Models\ActivityLog;
 use App\Models\Billing;
 use App\Models\Payment;
 use App\Notifications\PaymentConfirmedNotification;
+use App\Services\FileStorageService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Throwable;
 
 class CollectorController extends Controller
@@ -41,10 +43,16 @@ class CollectorController extends Controller
             ->latest()
             ->get();
 
-        return view('collector.dashboard', compact(
-            'collectedToday', 'collectedThisMonth', 'pendingOnlinePaymentsCount',
-            'overdueBillingsCount', 'pendingPayments', 'todayPayments'
-        ));
+        return Inertia::render('Collector/Dashboard', [
+            'collectedToday' => (float) $collectedToday,
+            'collectedThisMonth' => (float) $collectedThisMonth,
+            'pendingOnlinePaymentsCount' => $pendingOnlinePaymentsCount,
+            'overdueBillingsCount' => $overdueBillingsCount,
+            'pendingPayments' => $pendingPayments,
+            'todayPayments' => $todayPayments,
+            'todayLabel' => $today->format('l, M d, Y'),
+            'currentMonthLabel' => Carbon::now()->format('F Y'),
+        ]);
     }
 
     public function recordPaymentForm(Request $request)
@@ -57,7 +65,12 @@ class CollectorController extends Controller
             ->orderBy('due_date')
             ->get();
 
-        return view('collector.record_payment', compact('unpaidBillings', 'selectedBilling'));
+        return Inertia::render('Collector/RecordPayment', [
+            'unpaidBillings' => $unpaidBillings,
+            'selectedBilling' => $selectedBilling,
+            'defaultOrNumber' => 'OR-BAS-'.date('Y').'-'.random_int(10000, 99999),
+            'todayDate' => date('Y-m-d'),
+        ]);
     }
 
     public function storePayment(Request $request)
@@ -121,9 +134,18 @@ class CollectorController extends Controller
         $pendingPayments = Payment::with(['vendor', 'billing.stall.section'])
             ->where('status', 'pending_verification')
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->through(function (Payment $payment): array {
+                return [
+                    ...$payment->toArray(),
+                    'proof_url' => $payment->proof_image ? FileStorageService::url($payment->proof_image) : null,
+                ];
+            });
 
-        return view('collector.pending_verifications', compact('pendingPayments'));
+        return Inertia::render('Collector/PendingVerifications', [
+            'pendingPayments' => $pendingPayments,
+            'currentYear' => (int) date('Y'),
+        ]);
     }
 
     public function verifyOnlinePayment(Request $request, $id)
@@ -229,13 +251,27 @@ class CollectorController extends Controller
             return response()->stream($callback, 200, $headers);
         }
 
-        return view('collector.daily_journal', compact('payments', 'date', 'totalCash', 'totalOnline', 'grandTotal'));
+        return Inertia::render('Collector/DailyJournal', [
+            'payments' => $payments,
+            'date' => $date,
+            'totalCash' => (float) $totalCash,
+            'totalOnline' => (float) $totalOnline,
+            'grandTotal' => (float) $grandTotal,
+        ]);
     }
 
     public function receipt($id)
     {
         $payment = Payment::with(['vendor', 'billing.stall.section', 'billing.contract', 'collector'])->findOrFail($id);
+        $verifyCode = $payment->official_receipt_no ?? $payment->payment_reference;
+        $verifyUrl = route('public.receipt.verify', $verifyCode);
+        $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=4&data='.urlencode($verifyUrl);
 
-        return view('collector.receipt', compact('payment'));
+        return Inertia::render('Collector/Receipt', [
+            'payment' => $payment,
+            'verifyCode' => $verifyCode,
+            'verifyUrl' => $verifyUrl,
+            'qrUrl' => $qrUrl,
+        ]);
     }
 }
