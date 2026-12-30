@@ -71,22 +71,6 @@ export default function Login() {
                     </div>
                 )}
 
-                <a
-                    href="/auth/google/redirect"
-                    className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-control border border-border-strong bg-surface px-4 py-2.5 text-body-sm font-semibold text-foreground shadow-soft transition hover:bg-surface-muted">
-                    <GoogleMark />
-                    <span>Continue with Google</span>
-                </a>
-
-                <div className="relative my-5">
-                    <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                        <div className="w-full border-t border-border" />
-                    </div>
-                    <div className="relative flex justify-center text-caption">
-                        <span className="bg-surface px-3 font-medium text-muted-foreground">or sign in with email</span>
-                    </div>
-                </div>
-
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <Input
                         label="Email address"
@@ -154,6 +138,22 @@ export default function Login() {
                         {processing ? 'Signing in…' : 'Sign in to dashboard'}
                     </Button>
                 </form>
+
+                <div className="relative my-5">
+                    <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                        <div className="w-full border-t border-border" />
+                    </div>
+                    <div className="relative flex justify-center text-caption">
+                        <span className="bg-surface px-3 font-medium text-muted-foreground">or continue with</span>
+                    </div>
+                </div>
+
+                <a
+                    href="/auth/google/redirect"
+                    className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-control border border-border-strong bg-surface px-4 py-2.5 text-body-sm font-semibold text-foreground shadow-soft transition hover:bg-surface-muted">
+                    <GoogleMark />
+                    <span>Continue with Google</span>
+                </a>
 
                 <div className="mt-6 border-t border-border pt-5 text-center text-caption text-muted-foreground space-y-2">
                     <p>
