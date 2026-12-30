@@ -152,7 +152,7 @@ export default function Login() {
                     href="/auth/google/redirect"
                     className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-control border border-border-strong bg-surface px-4 py-2.5 text-body-sm font-semibold text-foreground shadow-soft transition hover:bg-surface-muted">
                     <GoogleMark />
-                    <span>Continue with Google</span>
+                    <span>Continue with Google Account</span>
                 </a>
 
                 <div className="mt-6 border-t border-border pt-5 text-center text-caption text-muted-foreground space-y-2">
