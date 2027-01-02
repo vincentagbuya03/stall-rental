@@ -48,6 +48,7 @@ class GoogleAppsScriptTransport extends AbstractTransport
         ];
 
         $response = Http::timeout($this->timeout)
+            ->retry(2, 500, throw: false)
             ->acceptJson()
             ->post($this->webhookUrl, $payload);
 

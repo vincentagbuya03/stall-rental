@@ -19,10 +19,7 @@ class VerificationCodeMail extends Mailable
         public string $code,
         public int $expiresInMinutes = 10,
     ) {
-        $this->logoUrl = (string) env(
-            'MAIL_LOGO_URL',
-            'https://res.cloudinary.com/gvcbsjtr/image/upload/v1798867887/basista-market-stall/branding/u55ibaelea5uazffdivd.png'
-        );
+        $this->logoUrl = (string) config('mail.logo_url');
     }
 
     public function envelope(): Envelope

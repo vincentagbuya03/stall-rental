@@ -65,6 +65,13 @@ return [
             'transport' => 'resend',
         ],
 
+        'mailjet_api' => [
+            'transport' => 'mailjet_api',
+            'api_key' => env('MAILJET_API_KEY'),
+            'secret_key' => env('MAILJET_SECRET_KEY'),
+            'timeout' => (int) env('MAILJET_API_TIMEOUT', 15),
+        ],
+
         'google_apps_script' => [
             'transport' => 'google_apps_script',
             'webhook_url' => env('GOOGLE_APPS_SCRIPT_MAIL_URL'),
@@ -89,8 +96,8 @@ return [
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
-                'smtp',
-                'log',
+                'mailjet_api',
+                'google_apps_script',
             ],
             'retry_after' => 60,
         ],
@@ -121,5 +128,10 @@ return [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
+
+    'logo_url' => env(
+        'MAIL_LOGO_URL',
+        'https://res.cloudinary.com/gvcbsjtr/image/upload/v1798867887/basista-market-stall/branding/u55ibaelea5uazffdivd.png'
+    ),
 
 ];
