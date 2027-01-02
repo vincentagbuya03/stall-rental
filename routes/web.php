@@ -39,6 +39,9 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 Route::get('/login/quick/{role}', [AuthController::class, 'quickLogin'])->name('login.quick');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::get('/verify-email', [AuthController::class, 'showVerifyEmail'])->name('verification.notice');
+Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1')->name('verification.verify');
+Route::post('/verify-email/resend', [AuthController::class, 'resendVerificationCode'])->middleware('throttle:3,1')->name('verification.resend');
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
 Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');

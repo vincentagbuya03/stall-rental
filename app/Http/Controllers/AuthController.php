@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\VerificationCodeMail;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -101,11 +103,84 @@ class AuthController extends Controller
             'status' => 'active',
         ]);
 
-        Auth::login($user);
         ActivityLog::log('USER_REGISTER', "New vendor {$user->name} registered.", $user->id);
 
+        $this->sendVerificationCode($user);
+        $request->session()->put('verification_user_id', $user->id);
+
+        return redirect()->route('verification.notice')
+            ->with('success', 'We sent a verification code to your email.');
+    }
+
+    public function showVerifyEmail(Request $request)
+    {
+        $user = $this->pendingVerificationUser($request);
+        if (! $user) {
+            return redirect()->route('register');
+        }
+
+        return Inertia::render('Auth/VerifyEmail', ['email' => $user->email]);
+    }
+
+    public function verifyEmail(Request $request)
+    {
+        $validated = $request->validate(['code' => 'required|digits:6']);
+        $user = $this->pendingVerificationUser($request);
+        if (! $user) {
+            return redirect()->route('register');
+        }
+
+        $isValid = $user->verification_code
+            && $user->verification_code_expires_at?->isFuture()
+            && Hash::check($validated['code'], $user->verification_code);
+
+        if (! $isValid) {
+            return back()->withErrors(['code' => 'The code is invalid or has expired.']);
+        }
+
+        $user->forceFill([
+            'email_verified_at' => now(),
+            'verification_code' => null,
+            'verification_code_expires_at' => null,
+        ])->save();
+
+        $request->session()->forget('verification_user_id');
+        Auth::login($user);
+        $request->session()->regenerate();
+
         return redirect()->route('vendor.dashboard')
-            ->with('success', 'Registration successful! Welcome to Basista Public Market Portal.');
+            ->with('success', 'Email verified! Welcome to Basista Public Market Portal.');
+    }
+
+    public function resendVerificationCode(Request $request)
+    {
+        $user = $this->pendingVerificationUser($request);
+        if (! $user) {
+            return redirect()->route('register');
+        }
+
+        $this->sendVerificationCode($user);
+
+        return back()->with('success', 'A new verification code has been sent.');
+    }
+
+    private function pendingVerificationUser(Request $request): ?User
+    {
+        $id = $request->session()->get('verification_user_id');
+
+        return $id ? User::whereNull('email_verified_at')->find($id) : null;
+    }
+
+    private function sendVerificationCode(User $user): void
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $user->forceFill([
+            'verification_code' => Hash::make($code),
+            'verification_code_expires_at' => now()->addMinutes(10),
+        ])->save();
+
+        Mail::to($user->email)->send(new VerificationCodeMail($user->name, $code));
     }
 
     public function logout(Request $request)

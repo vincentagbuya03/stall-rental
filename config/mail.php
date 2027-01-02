@@ -65,6 +65,13 @@ return [
             'transport' => 'resend',
         ],
 
+        'google_apps_script' => [
+            'transport' => 'google_apps_script',
+            'webhook_url' => env('GOOGLE_APPS_SCRIPT_MAIL_URL'),
+            'secret' => env('GOOGLE_APPS_SCRIPT_MAIL_SECRET'),
+            'timeout' => (int) env('GOOGLE_APPS_SCRIPT_MAIL_TIMEOUT', 15),
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
