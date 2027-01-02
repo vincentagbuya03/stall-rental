@@ -13,8 +13,10 @@ use App\Models\RentalApplication;
 use App\Models\Stall;
 use App\Models\User;
 use App\Notifications\ApplicationStatusNotification;
+use App\Notifications\BillingOverdueNotification;
 use App\Notifications\MonthlyBillingGeneratedNotification;
 use App\Notifications\NoticeIssuedNotification;
+use App\Notifications\PaymentReminderNotification;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -593,8 +595,8 @@ class AdminController extends Controller
 
     public function applyPenalty(Request $request, $id)
     {
-        $billing = Billing::findOrFail($id);
-        $penalty = $request->input('penalty_fee', 200.00);
+        $billing = Billing::with(['vendor', 'stall'])->findOrFail($id);
+        $penalty = (float) $request->input('penalty_fee', 200.00);
 
         $newTotal = $billing->total_amount + $penalty;
         $newBalance = $billing->balance + $penalty;
@@ -608,7 +610,40 @@ class AdminController extends Controller
 
         ActivityLog::log('PENALTY_APPLIED', "Penalty of ₱{$penalty} applied to Bill {$billing->bill_number}.");
 
-        return back()->with('success', "Surcharge/Penalty applied to Bill {$billing->bill_number}.");
+        if ($billing->vendor) {
+            try {
+                $billing->vendor->notify(new BillingOverdueNotification($billing->fresh(['stall']), $penalty));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return back()->with('success', "Surcharge/Penalty applied to Bill {$billing->bill_number} and vendor notified via email.");
+    }
+
+    public function sendBillingReminder($id): RedirectResponse
+    {
+        $billing = Billing::with(['vendor', 'stall'])->findOrFail($id);
+
+        if ((float) $billing->balance <= 0 || $billing->status === 'paid') {
+            return back()->with('info', "Bill {$billing->bill_number} is already fully paid.");
+        }
+
+        if (!$billing->vendor || !$billing->vendor->email) {
+            return back()->with('error', "Cannot send reminder: no vendor email found for Bill {$billing->bill_number}.");
+        }
+
+        try {
+            $billing->vendor->notify(new PaymentReminderNotification($billing));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->with('error', "Failed to send reminder email for Bill {$billing->bill_number}. Please try again.");
+        }
+
+        ActivityLog::log('PAYMENT_REMINDER_SENT', "Payment reminder email sent to {$billing->vendor->email} for Bill {$billing->bill_number}.");
+
+        return back()->with('success', "Payment reminder sent to {$billing->vendor->email} for Bill {$billing->bill_number}.");
     }
 
     // Notices

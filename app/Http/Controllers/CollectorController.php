@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Billing;
 use App\Models\Payment;
 use App\Notifications\PaymentConfirmedNotification;
+use App\Notifications\PaymentRejectedNotification;
 use App\Services\FileStorageService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -193,7 +194,7 @@ class CollectorController extends Controller
 
     public function rejectOnlinePayment(Request $request, $id)
     {
-        $payment = Payment::findOrFail($id);
+        $payment = Payment::with(['vendor', 'billing'])->findOrFail($id);
         $reason = $request->input('reason', 'Payment reference or proof could not be verified.');
 
         $payment->update([
@@ -204,7 +205,15 @@ class CollectorController extends Controller
 
         ActivityLog::log('PAYMENT_REJECTED', "Online payment {$payment->payment_reference} rejected: {$reason}");
 
-        return back()->with('error', 'Payment marked as rejected.');
+        if ($payment->vendor) {
+            try {
+                $payment->vendor->notify(new PaymentRejectedNotification($payment->fresh(['billing']), $reason));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return back()->with('error', 'Payment marked as rejected and vendor has been notified.');
     }
 
     public function dailyJournal(Request $request)

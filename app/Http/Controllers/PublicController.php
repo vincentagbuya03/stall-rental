@@ -7,10 +7,13 @@ use App\Models\MarketSection;
 use App\Models\Payment;
 use App\Models\RentalApplication;
 use App\Models\Stall;
+use App\Notifications\ApplicationSubmittedNotification;
 use App\Services\FileStorageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+use Throwable;
 
 class PublicController extends Controller
 {
@@ -155,6 +158,13 @@ class PublicController extends Controller
         ]);
 
         ActivityLog::log('APPLICATION_SUBMITTED', "New stall rental application {$referenceNo} submitted by {$application->applicant_name}.");
+
+        try {
+            Notification::route('mail', $application->email)
+                ->notify(new ApplicationSubmittedNotification($application->load(['preferredSection', 'preferredStall'])));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         return redirect()->route('public.apply.success', ['reference' => $referenceNo]);
     }

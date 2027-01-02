@@ -92,6 +92,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/billings/process-overdue', [AdminController::class, 'processOverdueBillings'])->name('billings.process-overdue');
     Route::get('/billings/{id}', [AdminController::class, 'showBilling'])->name('billings.show');
     Route::post('/billings/{id}/penalty', [AdminController::class, 'applyPenalty'])->name('billings.penalty');
+    Route::post('/billings/{id}/remind', [AdminController::class, 'sendBillingReminder'])->name('billings.remind');
 
     // Notices & Violations
     Route::get('/notices', [AdminController::class, 'notices'])->name('notices.index');

@@ -1,5 +1,6 @@
-import React from 'react';
-import { ArrowLeft, Printer } from 'lucide-react';
+import React, { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { ArrowLeft, Mail, Printer } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { BasistaSeal, Button, Card } from '../../../Components/ui';
 import { peso } from '../../../lib/status';
@@ -12,6 +13,21 @@ function formatDate(value) {
 }
 
 export default function BillingsShow({ billing }) {
+    const [reminding, setReminding] = useState(false);
+    const canRemind = billing.status !== 'paid' && Number(billing.balance) > 0;
+
+    const handleSendReminder = () => {
+        setReminding(true);
+        router.post(
+            `/admin/billings/${billing.id}/remind`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setReminding(false),
+            },
+        );
+    };
+
     return (
         <AdminLayout
             title={`Statement ${billing.bill_number}`}
@@ -26,6 +42,17 @@ export default function BillingsShow({ billing }) {
                     <Button href="/admin/billings" variant="outline" size="sm" leftIcon={<ArrowLeft className="size-4" />}>
                         Back to Billings
                     </Button>
+                    {canRemind && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            loading={reminding}
+                            leftIcon={<Mail className="size-4" />}
+                            onClick={handleSendReminder}>
+                            Send Reminder Email
+                        </Button>
+                    )}
                     <Button variant="primary" size="sm" leftIcon={<Printer className="size-4" />} onClick={() => window.print()}>
                         Print Statement of Account
                     </Button>

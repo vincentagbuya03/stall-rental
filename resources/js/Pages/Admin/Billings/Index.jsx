@@ -6,6 +6,7 @@ import {
     Clock,
     FileSpreadsheet,
     FileText,
+    Mail,
     Sparkles,
     Wallet,
 } from 'lucide-react';
@@ -38,8 +39,21 @@ export default function BillingsIndex({ billings, status = '', month = '', billi
     const [overdueModalOpen, setOverdueModalOpen] = useState(false);
     const [applyOverduePenalty, setApplyOverduePenalty] = useState(false);
     const [penaltyTarget, setPenaltyTarget] = useState(null);
+    const [remindingId, setRemindingId] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    const sendReminder = (row) => {
+        setRemindingId(row.id);
+        router.post(
+            `/admin/billings/${row.id}/remind`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setRemindingId(null),
+            },
+        );
+    };
 
     const confirmProcessOverdue = () => {
         setSubmitting(true);
@@ -193,6 +207,19 @@ export default function BillingsIndex({ billings, status = '', month = '', billi
                     <Button href={`/admin/billings/${row.id}`} variant="outline" size="xs" leftIcon={<FileText className="size-3.5" />}>
                         SOA
                     </Button>
+                    {row.status !== 'paid' && Number(row.balance) > 0 && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
+                            loading={remindingId === row.id}
+                            onClick={() => sendReminder(row)}
+                            className="text-primary hover:bg-primary/10"
+                            title="Send payment reminder email to vendor">
+                            <Mail className="size-3.5" aria-hidden="true" />
+                            Remind
+                        </Button>
+                    )}
                     {(row.status === 'unpaid' || row.status === 'overdue') && (
                         <Button
                             type="button"

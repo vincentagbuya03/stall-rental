@@ -4,8 +4,10 @@ namespace App\Console\Commands;
 
 use App\Models\ActivityLog;
 use App\Models\Billing;
+use App\Notifications\BillingOverdueNotification;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Throwable;
 
 class ProcessOverdueBillings extends Command
 {
@@ -34,7 +36,8 @@ class ProcessOverdueBillings extends Command
         $applyPenalty = (bool) $this->option('apply-penalty');
         $penaltyAmount = max(0, (float) $this->option('penalty'));
 
-        $pastDueBillings = Billing::whereIn('status', ['unpaid', 'partially_paid'])
+        $pastDueBillings = Billing::with(['vendor', 'stall'])
+            ->whereIn('status', ['unpaid', 'partially_paid'])
             ->whereDate('due_date', '<', $today)
             ->where('balance', '>', 0)
             ->get();
@@ -44,16 +47,26 @@ class ProcessOverdueBillings extends Command
 
         foreach ($pastDueBillings as $billing) {
             $updates = ['status' => 'overdue'];
+            $appliedPenalty = 0.0;
 
             if ($applyPenalty && $penaltyAmount > 0 && (float) $billing->penalty_fee <= 0) {
                 $updates['penalty_fee'] = round((float) $billing->penalty_fee + $penaltyAmount, 2);
                 $updates['total_amount'] = round((float) $billing->total_amount + $penaltyAmount, 2);
                 $updates['balance'] = round((float) $billing->balance + $penaltyAmount, 2);
+                $appliedPenalty = $penaltyAmount;
                 $penalizedCount++;
             }
 
             $billing->update($updates);
             $markedCount++;
+
+            if ($billing->vendor) {
+                try {
+                    $billing->vendor->notify(new BillingOverdueNotification($billing->fresh(['stall']), $appliedPenalty));
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+            }
         }
 
         if ($markedCount > 0) {
