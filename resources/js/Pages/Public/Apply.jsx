@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -15,7 +15,8 @@ import {
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Alert, Badge, Button, Card, Container, Field, Input, Select } from '../../Components/ui';
 import { cn } from '../../lib/cn';
-import { DURATION, EASE_OUT } from '../../lib/motion';
+import { LENIS_EASING, useLenis } from '../../lib/lenis';
+import { DURATION, EASE_OUT, useReducedMotion } from '../../lib/motion';
 import { peso } from '../../lib/status';
 
 const STEPS = [
@@ -34,6 +35,20 @@ export default function Apply({ sections = [], availableStalls = [], selectedSta
 
     const [step, setStep] = useState(1);
     const [stepError, setStepError] = useState('');
+    const wizardCardRef = useRef(null);
+    const lenis = useLenis();
+    const prefersReducedMotion = useReducedMotion();
+
+    const scrollWizardIntoView = () => {
+        if (!wizardCardRef.current) {
+            return;
+        }
+        if (lenis && !prefersReducedMotion) {
+            lenis.scrollTo(wizardCardRef.current, { offset: -96, duration: 0.85, easing: LENIS_EASING });
+            return;
+        }
+        wizardCardRef.current.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+    };
 
     const { data, setData, post, processing, errors } = useForm({
         preferred_section_id: selectedStall?.market_section_id ? String(selectedStall.market_section_id) : '',
@@ -88,12 +103,14 @@ export default function Apply({ sections = [], availableStalls = [], selectedSta
     const handleNext = () => {
         if (validateCurrentStep()) {
             setStep((s) => Math.min(STEPS.length, s + 1));
+            scrollWizardIntoView();
         }
     };
 
     const handleBack = () => {
         setStepError('');
         setStep((s) => Math.max(1, s - 1));
+        scrollWizardIntoView();
     };
 
     const handleSubmit = (event) => {
@@ -142,7 +159,7 @@ export default function Apply({ sections = [], availableStalls = [], selectedSta
             </section>
 
             <Container className="py-8 sm:py-10">
-                <div className="grid gap-6 lg:grid-cols-[1.65fr_0.85fr]">
+                <div ref={wizardCardRef} className="grid gap-6 lg:grid-cols-[1.65fr_0.85fr]">
                     <Card className="overflow-hidden">
                         <div className="awning-stripe awning-green" aria-hidden="true" />
                         <div className="p-6 pt-7 sm:p-8">

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ChevronRight, Menu, Moon, Sun } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { ScrollProgressBar, useLenis } from '../../lib/lenis';
 import { useTheme } from '../../lib/theme';
 
 export function Topbar({
@@ -14,6 +15,12 @@ export function Topbar({
     className,
 }) {
     const { resolvedTheme, setTheme } = useTheme();
+    const [scrolled, setScrolled] = useState(false);
+
+    useLenis(({ scroll }) => {
+        const nextScrolled = scroll > 12;
+        setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+    });
 
     const toggleTheme = () => {
         setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
@@ -31,9 +38,13 @@ export function Topbar({
     return (
         <header
             className={cn(
-                'sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/90 px-4 backdrop-blur-md sm:px-6',
+                'sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b px-4 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 ease-out sm:px-6',
+                scrolled
+                    ? 'border-border bg-surface/94 shadow-[0_8px_28px_rgba(9,12,10,0.07)]'
+                    : 'border-border/70 bg-surface/82 shadow-none',
                 className,
             )}>
+            <ScrollProgressBar />
             <div className="flex min-w-0 items-center gap-3">
                 {onOpenMobileMenu && (
                     <button

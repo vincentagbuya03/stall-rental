@@ -16,6 +16,7 @@ import PublicLayout from '../../Layouts/PublicLayout';
 import MarketFloorPlan2D from '../../Components/MarketFloorPlan2D';
 import { Badge, Button, Card, Container, Input, Select } from '../../Components/ui';
 import { cn } from '../../lib/cn';
+import { useLenisLock } from '../../lib/lenis';
 import { DURATION, EASE_OUT, fadeUp, hoverLift, staggerContainer, useReducedMotion } from '../../lib/motion';
 import { peso, sectionCategory, stallStatus } from '../../lib/status';
 
@@ -44,6 +45,8 @@ export default function Stalls({ stalls, allStalls = [], sections = [], sectionI
     const [selectedStall, setSelectedStall] = useState(null);
     const [filtering, setFiltering] = useState(false);
     const closeDrawerBtnRef = useRef(null);
+
+    useLenisLock(Boolean(selectedStall));
 
     const floorPlanStalls = allStalls.length > 0 ? allStalls : stalls?.data ?? [];
     const hasActiveFilter = Boolean(sectionId || status || search);

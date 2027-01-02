@@ -22,6 +22,7 @@ import {
     Wrench,
 } from 'lucide-react';
 import { Alert, Sidebar, Topbar } from '../Components/ui';
+import { BackToTopButton } from '../lib/lenis';
 import { pageTransition } from '../lib/motion';
 
 const SIDEBAR_STORAGE_KEY = 'basista-portal-sidebar-collapsed';
@@ -330,6 +331,8 @@ export default function PortalLayout({
                     </motion.div>
                 </main>
             </div>
+
+            <BackToTopButton />
         </div>
     );
 }

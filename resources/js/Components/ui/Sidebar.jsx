@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Store, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { useLenisLock } from '../../lib/lenis';
 import { DURATION, EASE_OUT } from '../../lib/motion';
 import { BasistaSeal } from './BasistaSeal';
 
@@ -145,6 +146,8 @@ export function Sidebar({
     footer,
     className,
 }) {
+    useLenisLock(Boolean(mobileOpen));
+
     useEffect(() => {
         if (!mobileOpen) {
             return undefined;

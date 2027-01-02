@@ -4,6 +4,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { MotionConfig } from 'motion/react';
 import { createRoot } from 'react-dom/client';
 import { ToastProvider } from './Components/ui/Toast';
+import { SmoothScrollProvider } from './lib/lenis';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Basista Public Market';
 
@@ -18,14 +19,16 @@ createInertiaApp({
         const root = createRoot(el);
         root.render(
             <MotionConfig reducedMotion="user">
-                <ToastProvider>
-                    <App {...props} />
-                </ToastProvider>
+                <SmoothScrollProvider>
+                    <ToastProvider>
+                        <App {...props} />
+                    </ToastProvider>
+                </SmoothScrollProvider>
             </MotionConfig>,
         );
     },
     progress: {
         color: '#1f6a45',
-        showSpinner: true,
+        showSpinner: false,
     },
 });

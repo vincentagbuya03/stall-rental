@@ -18,6 +18,7 @@ import {
     Wrench,
 } from 'lucide-react';
 import { Alert, Sidebar, Topbar } from '../Components/ui';
+import { BackToTopButton } from '../lib/lenis';
 import { pageTransition } from '../lib/motion';
 
 const SIDEBAR_STORAGE_KEY = 'basista-admin-sidebar-collapsed';
@@ -267,6 +268,8 @@ export default function AdminLayout({
                     </motion.div>
                 </main>
             </div>
+
+            <BackToTopButton />
         </div>
     );
 }

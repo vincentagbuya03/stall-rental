@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import Lenis from 'lenis';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-    ArrowUp,
     Clock,
     LayoutDashboard,
     LogIn,
@@ -16,7 +14,8 @@ import {
 } from 'lucide-react';
 import { Alert, BasistaSeal, Button, Container } from '../Components/ui';
 import { cn } from '../lib/cn';
-import { DURATION, EASE_OUT, pageTransition, useReducedMotion } from '../lib/motion';
+import { BackToTopButton, ScrollProgressBar, useLenis } from '../lib/lenis';
+import { DURATION, EASE_OUT, pageTransition } from '../lib/motion';
 import { useTheme } from '../lib/theme';
 
 const NAV_LINKS = [
@@ -39,63 +38,16 @@ export default function PublicLayout({ children }) {
     const url = page.url;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [showBackToTop, setShowBackToTop] = useState(false);
     const { resolvedTheme, setTheme } = useTheme();
-    const prefersReducedMotion = useReducedMotion();
-    const lenisRef = useRef(null);
-    const progressRef = useRef(null);
 
-    // Mount Lenis smooth inertial scrolling with lenis.dev exponential momentum curve
-    useEffect(() => {
-        if (prefersReducedMotion || typeof window === 'undefined') {
-            return undefined;
-        }
-
-        const lenis = new Lenis({
-            autoRaf: true,
-            duration: 1.35,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true,
-            wheelMultiplier: 1.0,
-            touchMultiplier: 1.5,
-        });
-        lenisRef.current = lenis;
-
-        return () => {
-            lenis.destroy();
-            lenisRef.current = null;
-        };
-    }, [prefersReducedMotion]);
-
-    // Reset scroll position on Inertia route changes
     useEffect(() => {
         setMobileMenuOpen(false);
-        if (lenisRef.current) {
-            lenisRef.current.scrollTo(0, { immediate: true });
-        }
     }, [url]);
 
-    // Header elevation, back-to-top visibility, and scroll-progress fallback for browsers without CSS scroll()
-    useEffect(() => {
-        const supportsCssScrollTimeline =
-            typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()');
-
-        const onScroll = () => {
-            const y = window.scrollY;
-            setScrolled(y > 16);
-            setShowBackToTop(y > 420);
-
-            if (!supportsCssScrollTimeline && !prefersReducedMotion && progressRef.current) {
-                const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-                const ratio = scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0;
-                progressRef.current.style.transform = `scaleX(${ratio})`;
-            }
-        };
-
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, [prefersReducedMotion]);
+    useLenis(({ scroll }) => {
+        const nextScrolled = scroll > 16;
+        setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+    });
 
     const isActive = (href) => (href === '/' ? url === '/' : url.startsWith(href));
 
@@ -118,14 +70,6 @@ export default function PublicLayout({ children }) {
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [mobileMenuOpen]);
-
-    const handleScrollToTop = () => {
-        if (lenisRef.current && !prefersReducedMotion) {
-            lenisRef.current.scrollTo(0, { duration: 1.1 });
-            return;
-        }
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    };
 
     return (
         <div className="flex min-h-screen flex-col bg-background text-foreground antialiased">
@@ -158,13 +102,7 @@ export default function PublicLayout({ children }) {
                         ? 'border-border bg-surface/92 shadow-[0_8px_30px_rgba(9,12,10,0.08)]'
                         : 'border-border/60 bg-surface/80 shadow-none',
                 )}>
-                {!prefersReducedMotion && (
-                    <div
-                        ref={progressRef}
-                        aria-hidden="true"
-                        className="editorial-scroll-progress pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-gradient-to-r from-emerald-500 via-palengke-yellow to-palengke-terracotta"
-                    />
-                )}
+                <ScrollProgressBar />
                 <Container>
                     <div className="flex h-[4.5rem] items-center justify-between gap-4">
                         <Link
@@ -430,20 +368,7 @@ export default function PublicLayout({ children }) {
             </footer>
 
             {/* Floating Scroll-to-Top Button */}
-            <AnimatePresence>
-                {showBackToTop && (
-                    <motion.button
-                        type="button"
-                        initial={{ opacity: 0, scale: 0.85, y: 12 }}
-                        animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
-                        exit={{ opacity: 0, scale: 0.85, y: 12, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
-                        onClick={handleScrollToTop}
-                        aria-label="Scroll back to top"
-                        className="fixed right-5 bottom-5 z-40 grid size-12 place-items-center rounded-full border border-white/15 bg-[#090c0a] text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition duration-300 ease-out hover:-translate-y-1 hover:border-emerald-400 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-                        <ArrowUp className="size-5" aria-hidden="true" />
-                    </motion.button>
-                )}
-            </AnimatePresence>
+            <BackToTopButton className="size-12" />
         </div>
     );
 }

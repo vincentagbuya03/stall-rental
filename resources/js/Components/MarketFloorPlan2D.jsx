@@ -918,6 +918,7 @@ export default function MarketFloorPlan2D({
             <div
                 ref={containerRef}
                 onWheel={handleWheel}
+                data-lenis-prevent-wheel={isFullscreen ? '' : undefined}
                 className={cn(
                     'relative overflow-hidden rounded-card border border-border shadow-card select-none',
                     isFullscreen && 'flex flex-1 flex-col',

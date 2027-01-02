@@ -364,6 +364,7 @@
 @layer base {
     html {
         scrollbar-gutter: stable;
+        scroll-padding-top: 5.25rem;
         background-color: var(--background);
         color: var(--foreground);
         font-family: var(--font-sans);
@@ -404,14 +405,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+
+    .btn-primary:hover,
+    .btn-accent:hover {
+        transform: none;
     }
 }
 
@@ -450,16 +456,67 @@
     border-radius: 9999px;
 }
 
-/* Native dialog scroll containment */
+/* Native dialog scroll containment & smooth discrete top-layer reveal */
 dialog:modal {
     overscroll-behavior: contain;
+}
+
+dialog {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    transition:
+        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 220ms,
+        overlay 220ms;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: reduce) {
+        transform: none;
+    }
+}
+
+dialog[open] {
+    opacity: 1;
+    transform: none;
+}
+
+@starting-style {
+    dialog[open] {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @starting-style {
+        dialog[open] {
+            transform: none;
+        }
+    }
 }
 
 dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
+    opacity: 0;
     background-color: rgb(28 26 22 / 0.55);
     backdrop-filter: blur(4px);
+    transition:
+        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 220ms,
+        overlay 220ms;
+    transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    dialog[open]::backdrop {
+        opacity: 0;
+    }
 }
 
 /* Guaranteed high-contrast white text on dark green & terracotta buttons (>= 4.5:1) */
@@ -575,18 +632,15 @@ dialog::backdrop {
     width: max-content;
     will-change: transform;
     backface-visibility: hidden;
-    animation: palengke-marquee 60s linear infinite;
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: palengke-marquee 60s linear infinite;
+    }
 }
 
 .palengke-marquee:hover .palengke-marquee-track,
 .palengke-marquee.is-paused .palengke-marquee-track {
     animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .palengke-marquee-track {
-        animation: none;
-    }
 }
 
 /* ===================================================================== */
@@ -601,12 +655,26 @@ html.lenis body {
     scroll-behavior: auto !important;
 }
 
-.lenis.lenis-smooth [data-lenis-prevent] {
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
     overscroll-behavior: contain;
 }
 
-.lenis.lenis-stopped {
-    overflow: clip;
+.lenis.lenis-smooth iframe {
+    pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+    transition-property: overflow;
+    transition-duration: 1ms;
+    transition-behavior: allow-discrete;
 }
 
 /* Subtle architectural grid texture for editorial dark sections */

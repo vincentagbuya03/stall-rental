@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { useLenisLock } from '../../lib/lenis';
 
 const SIZES = {
     sm: 'max-w-md',
@@ -23,6 +24,8 @@ export function Modal({
     const dialogRef = useRef(null);
     const titleId = useId();
     const descId = useId();
+
+    useLenisLock(Boolean(open));
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -109,7 +112,6 @@ export function Modal({
             {...closedbyProp}
             className={cn(
                 'm-auto w-[calc(100%-2rem)] rounded-panel border border-border bg-surface p-0 text-foreground shadow-overlay',
-                'open:animate-fade-up',
                 SIZES[size] ?? SIZES.md,
                 className,
             )}>
