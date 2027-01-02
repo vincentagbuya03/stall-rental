@@ -8,6 +8,7 @@ use App\Models\LeaseContract;
 use App\Models\MaintenanceRequest;
 use App\Models\Notice;
 use App\Models\Payment;
+use App\Models\RentalApplication;
 use App\Models\Stall;
 use App\Services\FileStorageService;
 use App\Services\XenditService;
@@ -62,6 +63,15 @@ class VendorController extends Controller
             ->take(3)
             ->get();
 
+        $applications = RentalApplication::with(['preferredSection', 'preferredStall'])
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhere('email', $user->email);
+            })
+            ->latest()
+            ->take(5)
+            ->get();
+
         return Inertia::render('Vendor/Dashboard', [
             'user' => $user->only(['id', 'name', 'email', 'business_name', 'phone', 'address']),
             'stalls' => $stalls,
@@ -72,6 +82,7 @@ class VendorController extends Controller
             'recentPayments' => $recentPayments,
             'notices' => $notices,
             'maintenanceRequests' => $maintenanceRequests,
+            'applications' => $applications,
         ]);
     }
 

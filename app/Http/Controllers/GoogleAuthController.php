@@ -122,11 +122,20 @@ class GoogleAuthController extends Controller
     private function redirectForRole(User $user): RedirectResponse
     {
         if ($user->isAdmin()) {
+            request()->session()->forget('url.intended');
+
             return redirect()->route('admin.dashboard');
         }
 
         if ($user->isCollector()) {
+            request()->session()->forget('url.intended');
+
             return redirect()->route('collector.dashboard');
+        }
+
+        $intended = request()->session()->pull('url.intended');
+        if (is_string($intended) && $intended !== '') {
+            return redirect()->to($intended);
         }
 
         return redirect()->route('vendor.dashboard');

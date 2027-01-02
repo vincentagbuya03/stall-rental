@@ -20,9 +20,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicController::class, 'home'])->name('public.home');
 Route::get('/stalls', [PublicController::class, 'stalls'])->name('public.stalls');
 Route::get('/stalls/{id}', [PublicController::class, 'stallDetail'])->name('public.stalls.show');
-Route::get('/apply', [PublicController::class, 'showApply'])->name('public.apply');
-Route::post('/apply', [PublicController::class, 'submitApply'])->name('public.apply.submit');
-Route::get('/apply/success/{reference}', [PublicController::class, 'applySuccess'])->name('public.apply.success');
+Route::middleware(['auth', 'role:vendor'])->group(function () {
+    Route::get('/apply', [PublicController::class, 'showApply'])->name('public.apply');
+    Route::post('/apply', [PublicController::class, 'submitApply'])->name('public.apply.submit');
+});
+Route::get('/apply/success/{reference}', [PublicController::class, 'applySuccess'])->middleware('auth')->name('public.apply.success');
 Route::get('/track', [PublicController::class, 'trackApplication'])->name('public.track');
 Route::get('/terms', [PublicController::class, 'terms'])->name('public.terms');
 Route::get('/verify-receipt/{reference}', [PublicController::class, 'verifyReceipt'])->name('public.receipt.verify');

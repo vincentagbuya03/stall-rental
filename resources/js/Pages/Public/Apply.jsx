@@ -315,16 +315,13 @@ export default function Apply({ sections = [], availableStalls = [], selectedSta
                                             />
 
                                             <Input
-                                                label="Email address"
+                                                label="Verified account email"
                                                 type="email"
                                                 value={data.email}
-                                                onChange={(e) => setData('email', e.target.value)}
-                                                autoComplete="email"
-                                                autoCorrect="off"
-                                                spellCheck={false}
-                                                required
+                                                readOnly
+                                                disabled
+                                                hint="Linked to your verified vendor account"
                                                 error={errors.email}
-                                                placeholder="maria@example.com"
                                             />
 
                                             <Input

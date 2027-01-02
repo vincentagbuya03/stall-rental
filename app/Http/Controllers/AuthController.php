@@ -15,13 +15,22 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Throwable;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
+        }
+
+        if (
+            ! $request->session()->has('info')
+            && ! $request->session()->has('error')
+            && str_contains((string) $request->session()->get('url.intended', ''), '/apply')
+        ) {
+            $request->session()->flash('info', 'Please sign in or create a verified vendor account first to apply for a market stall.');
         }
 
         return Inertia::render('Auth/Login');
@@ -37,8 +46,23 @@ class AuthController extends Controller
         $remember = $request->has('remember');
 
         if (Auth::attempt($credentials, $remember)) {
-            $request->session()->regenerate();
             $user = Auth::user();
+
+            if ($user->isVendor() && ! $user->email_verified_at && $user->verification_code !== null) {
+                Auth::logout();
+                $request->session()->put('verification_user_id', $user->id);
+
+                try {
+                    $this->sendVerificationCode($user);
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+
+                return redirect()->route('verification.notice')
+                    ->with('info', 'Please enter the 6-digit verification code sent to your email to activate your account.');
+            }
+
+            $request->session()->regenerate();
 
             ActivityLog::log('USER_LOGIN', "User {$user->name} logged in.", $user->id);
 
@@ -168,11 +192,16 @@ class AuthController extends Controller
             'verification_code_expires_at' => null,
         ])->save();
 
+        $intended = $request->session()->pull('url.intended');
         $request->session()->forget('verification_user_id');
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('vendor.dashboard')
+        $destination = is_string($intended) && $intended !== ''
+            ? $intended
+            : route('vendor.dashboard');
+
+        return redirect()->to($destination)
             ->with('success', 'Email verified! Welcome to Basista Public Market Portal.');
     }
 
@@ -284,12 +313,21 @@ class AuthController extends Controller
         }
 
         if ($user->isAdmin()) {
+            request()->session()->forget('url.intended');
+
             return redirect()->route('admin.dashboard');
         }
 
-        $targetUrl = $user->isCollector()
-            ? route('collector.dashboard')
-            : route('vendor.dashboard');
+        if ($user->isCollector()) {
+            request()->session()->forget('url.intended');
+
+            $targetUrl = route('collector.dashboard');
+        } else {
+            $intended = request()->session()->pull('url.intended');
+            $targetUrl = is_string($intended) && $intended !== ''
+                ? $intended
+                : route('vendor.dashboard');
+        }
 
         if (request()->header('X-Inertia')) {
             return Inertia::location($targetUrl);

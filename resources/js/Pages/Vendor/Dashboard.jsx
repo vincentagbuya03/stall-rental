@@ -31,6 +31,13 @@ const PAYMENT_STATUS_META = {
     rejected: { label: 'Rejected', tone: 'danger' },
 };
 
+const APPLICATION_STATUS_META = {
+    pending: { label: 'Pending Review', tone: 'warning' },
+    under_review: { label: 'Under MEEDO Review', tone: 'info' },
+    approved: { label: 'Approved', tone: 'success' },
+    rejected: { label: 'Rejected', tone: 'danger' },
+};
+
 function formatDate(value) {
     if (!value) {
         return '—';
@@ -51,6 +58,7 @@ export default function VendorDashboard({
     overdueCount = 0,
     recentPayments = [],
     notices = [],
+    applications = [],
 }) {
     const primaryContract = activeContracts[0] ?? null;
     const stallCodes = stalls.map((s) => `#${s.stall_number}`).join(', ');
@@ -135,21 +143,112 @@ export default function VendorDashboard({
             headerActions={
                 <div className="flex flex-wrap gap-2">
                     <Button
-                        href="/vendor/maintenance"
-                        variant="outline"
+                        href="/apply"
+                        variant={stalls.length === 0 ? 'primary' : 'outline'}
                         size="sm"
-                        leftIcon={<Wrench className="size-4" />}>
-                        Report Stall Issue
+                        leftIcon={<Store className="size-4" />}>
+                        Apply for a Stall
                     </Button>
-                    <Button
-                        href="/vendor/my-billings"
-                        variant="primary"
-                        size="sm"
-                        leftIcon={<FileSpreadsheet className="size-4" />}>
-                        View Monthly Invoices (SOA)
-                    </Button>
+                    {stalls.length > 0 && (
+                        <>
+                            <Button
+                                href="/vendor/maintenance"
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Wrench className="size-4" />}>
+                                Report Stall Issue
+                            </Button>
+                            <Button
+                                href="/vendor/my-billings"
+                                variant="primary"
+                                size="sm"
+                                leftIcon={<FileSpreadsheet className="size-4" />}>
+                                View Monthly Invoices (SOA)
+                            </Button>
+                        </>
+                    )}
                 </div>
             }>
+            {stalls.length === 0 && applications.length === 0 && (
+                <Alert
+                    tone="info"
+                    title="Ready to Rent a Market Stall?"
+                    actions={
+                        <div className="flex flex-wrap gap-2">
+                            <Button href="/stalls" variant="outline" size="sm">
+                                Browse Available Stalls
+                            </Button>
+                            <Button href="/apply" variant="primary" size="sm">
+                                Submit Application
+                            </Button>
+                        </div>
+                    }>
+                    Your vendor account is verified and active. Browse the Basista Public Market floor plan and submit
+                    your stall rental application online.
+                </Alert>
+            )}
+
+            {applications.length > 0 && (
+                <Card padding="lg" className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                        <div className="flex items-center gap-2">
+                            <FileCheck2 className="size-5 text-primary" aria-hidden="true" />
+                            <h2 className="font-display text-h4 text-foreground">
+                                My Stall Rental Applications
+                            </h2>
+                        </div>
+                        <Button href="/apply" variant="outline" size="xs" leftIcon={<Store className="size-3.5" />}>
+                            New Application
+                        </Button>
+                    </div>
+                    <div className="space-y-2.5">
+                        {applications.map((app) => {
+                            const meta = APPLICATION_STATUS_META[app.status] ?? {
+                                label: app.status,
+                                tone: 'neutral',
+                            };
+                            return (
+                                <div
+                                    key={app.id}
+                                    className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface-muted/45 p-3.5">
+                                    <div className="space-y-0.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-mono text-body-sm font-bold text-foreground">
+                                                {app.reference_no}
+                                            </span>
+                                            <Badge tone={meta.tone} size="sm" dot>
+                                                {meta.label}
+                                            </Badge>
+                                        </div>
+                                        <p className="text-body-sm font-semibold text-foreground">
+                                            {app.business_name} · {app.preferred_section?.name ?? 'Public Market'}
+                                            {app.preferred_stall?.stall_number
+                                                ? ` (Stall #${app.preferred_stall.stall_number})`
+                                                : ''}
+                                        </p>
+                                        {app.remarks && (
+                                            <p className="text-caption text-muted-foreground">
+                                                Remarks: {app.remarks}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-caption text-muted-foreground">
+                                            {formatDate(app.created_at)}
+                                        </span>
+                                        <Button
+                                            href={`/track?query=${encodeURIComponent(app.reference_no)}`}
+                                            variant="ghost"
+                                            size="xs">
+                                            Track
+                                        </Button>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </Card>
+            )}
             {balanceAmount > 0 ? (
                 <Alert
                     tone={overdueCount > 0 ? 'danger' : 'warning'}

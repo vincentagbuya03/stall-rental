@@ -95,6 +95,14 @@ class PublicController extends Controller
 
     public function showApply(Request $request)
     {
+        $user = $request->user();
+        if ($user && ! $user->email_verified_at && $user->verification_code !== null) {
+            $request->session()->put('verification_user_id', $user->id);
+
+            return redirect()->route('verification.notice')
+                ->with('info', 'Please verify your email address before submitting a stall application.');
+        }
+
         $selectedStallId = $request->query('stall_id');
         $selectedStall = $selectedStallId ? Stall::find($selectedStallId) : null;
         $sections = MarketSection::all();
@@ -105,9 +113,11 @@ class PublicController extends Controller
 
     public function submitApply(Request $request, FileStorageService $fileStorage)
     {
+        $user = $request->user();
+
         $validated = $request->validate([
             'applicant_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => 'nullable|email|max:255',
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:255',
             'business_name' => 'required|string|max:255',
@@ -138,11 +148,13 @@ class PublicController extends Controller
             ? $fileStorage->store($request->file('id_photo'), 'applications/photos')
             : null;
 
+        $applicantEmail = $user->email;
+
         $application = RentalApplication::create([
             'reference_no' => $referenceNo,
-            'user_id' => auth()->id(),
+            'user_id' => $user->id,
             'applicant_name' => $validated['applicant_name'],
-            'email' => $validated['email'],
+            'email' => $applicantEmail,
             'phone' => $validated['phone'],
             'address' => $validated['address'],
             'business_name' => $validated['business_name'],
@@ -154,7 +166,13 @@ class PublicController extends Controller
             'dti_permit_path' => $dtiPath,
             'id_photo_path' => $photoPath,
             'status' => 'pending',
-            'remarks' => 'Submitted online via Public Portal.',
+            'remarks' => 'Submitted online via Vendor Account.',
+        ]);
+
+        $user->update([
+            'phone' => $user->phone ?: $validated['phone'],
+            'address' => $user->address ?: $validated['address'],
+            'business_name' => $user->business_name ?: $validated['business_name'],
         ]);
 
         ActivityLog::log('APPLICATION_SUBMITTED', "New stall rental application {$referenceNo} submitted by {$application->applicant_name}.");
