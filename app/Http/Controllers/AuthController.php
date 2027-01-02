@@ -8,10 +8,12 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class AuthController extends Controller
@@ -80,9 +82,20 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        $pendingUser = User::where('email', $request->input('email'))
+            ->whereNull('email_verified_at')
+            ->whereNotNull('verification_code')
+            ->first();
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($pendingUser?->id),
+            ],
             'password' => 'required|string|min:6|confirmed',
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:255',
@@ -92,20 +105,31 @@ class AuthController extends Controller
             'terms.accepted' => 'You must read and agree to the Terms and Conditions before creating a vendor account.',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => 'vendor',
-            'phone' => $validated['phone'],
-            'address' => $validated['address'],
-            'business_name' => $validated['business_name'] ?? null,
-            'status' => 'active',
-        ]);
+        $user = DB::transaction(function () use ($pendingUser, $validated): User {
+            $attributes = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => 'vendor',
+                'phone' => $validated['phone'],
+                'address' => $validated['address'],
+                'business_name' => $validated['business_name'] ?? null,
+                'status' => 'active',
+            ];
 
-        ActivityLog::log('USER_REGISTER', "New vendor {$user->name} registered.", $user->id);
+            if ($pendingUser) {
+                $pendingUser->update($attributes);
+                $user = $pendingUser;
+            } else {
+                $user = User::create($attributes);
+                ActivityLog::log('USER_REGISTER', "New vendor {$user->name} registered.", $user->id);
+            }
 
-        $this->sendVerificationCode($user);
+            $this->sendVerificationCode($user);
+
+            return $user;
+        });
+
         $request->session()->put('verification_user_id', $user->id);
 
         return redirect()->route('verification.notice')
